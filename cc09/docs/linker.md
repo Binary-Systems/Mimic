@@ -1,5 +1,7 @@
 # xld — relocatable linker
 
+Installed reference: `man xld`.
+
 `xld` reads `a9` relocatable S-records, places the sections, applies the fixups, and writes an absolute S-record image plus an optional map. The record layout is [`reloc-srecords.md`](reloc-srecords.md).
 
 ## Command line
@@ -27,7 +29,7 @@ Binary Systems, Inc. Linker, Version 2.1r0
 Copyright 2026 Binary Systems, Inc.
 ```
 
-If there is no user file and the directive file names no `FILE`, stderr gets `no input files` and the process exits 1. The banner has already been printed unless `-nh` was set.
+If there is no user file and the directive file names no `FILE`, stderr gets `no input files`, then `Accepts 6800 and 6809 relocatable objects. No CPU-family reject.`, and the process exits 1. The banner has already been printed unless `-nh` was set.
 
 A finished link prints, unless `-nh` was set without `-v`:
 

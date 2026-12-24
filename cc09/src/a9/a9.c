@@ -23,6 +23,7 @@
 #endif
 #include "srec.h"
 #include "util.h"
+#include "opcode6800.h"
 
 static const char *VERSION = "3.1r0";
 static const char *COPYRIGHT = "Copyright 2026 Binary Systems, Inc.";
@@ -333,8 +334,12 @@ static int cur = -1;
 static int star_valid, star_pc, star_abs, star_sec;
 /* High byte of the direct-page window. SETDP $84 selects $8400-$84FF. */
 static int direct_page;
-/* Set by OPT 6309. Default CLRD is CLRB then CLRA, which clrio.asm uses. */
+/* Set by OPT 6309. Default CLRD is CLRB then CLRA, which clrio.asm uses.
+ * cpu_6800 emits Motorola 6800 bytes. The 6809 alias list stays off. */
 static int cpu_6309;
+static int cpu_6800;
+static int cli_6309;
+static int cli_6800;
 static int pass = 1;
 static int errors;
 static char module[64] = "module";
@@ -360,7 +365,8 @@ static char mac_argline[512];
 static int mac_invoke = -1;
 
 static void usage(const char *argv0) {
-    fprintf(stderr, "Usage: %s input-files [-l listing-file] [-o output-file] [-nh]\n", argv0);
+    fprintf(stderr, "Usage: %s input-files [-l listing-file] [-o output-file] [-nh] [-c 6800|6809|6309]\n", argv0);
+    fprintf(stderr, "Default CPU is 6809. -c 6800 and OPT 6800 emit 6800 opcodes.\n");
     exit(1);
 }
 
@@ -1754,6 +1760,19 @@ static void apply_alias(char *mnem, char *operand) {
     }
 }
 
+/* 0 known, 1 not known yet (pass 1), -1 error. */
+static int a9_eval6800(const char *expr, int *value, void *ctx) {
+    val_t v;
+    (void)ctx;
+    v = eval_expr(expr);
+    if (v.kind == K_UNDEF || v.kind == K_EXT) {
+        if (pass == 1) return 1;
+        if (v.kind == K_UNDEF) return -1;
+    }
+    *value = v.value & 0xFFFF;
+    return 0;
+}
+
 /* Returns 0 when END stops the file. */
 static int assemble_line(char *line) {
     char *raw = line;
@@ -1810,7 +1829,8 @@ static int assemble_line(char *line) {
     }
     /* PUSHU and CALL are macros in the real-time sources. The 6800
      * alias applies only when no macro of that name is defined. */
-    if (find_macro(mnem) < 0)
+    /* 6800 mode keeps INX, PSHA, and the rest as 6800 opcodes. */
+    if (find_macro(mnem) < 0 && !cpu_6800)
         apply_alias(mnem, operand);
     /* `ADD A #48` / `SUB B #10` are the 6800 accumulator form of ADDA/SUBB. */
     if (ieq(mnem, "ADD") || ieq(mnem, "SUB") || ieq(mnem, "ADC") || ieq(mnem, "SBC")) {
@@ -1896,8 +1916,9 @@ static int assemble_line(char *line) {
         list_plain = 1;
         list_force_show = 1;
         if (strncasecmp(operand, "NOL", 3) == 0) list_on = 0;
-        else if (strcasecmp(operand, "6309") == 0) cpu_6309 = 1;
-        else if (strcasecmp(operand, "6809") == 0) cpu_6309 = 0;
+        else if (strcasecmp(operand, "6309") == 0) { cpu_6309 = 1; cpu_6800 = 0; }
+        else if (strcasecmp(operand, "6809") == 0) { cpu_6309 = 0; cpu_6800 = 0; }
+        else if (strcasecmp(operand, "6800") == 0) { cpu_6309 = 0; cpu_6800 = 1; }
         else if (operand[0] == 'L' || operand[0] == 'l') list_on = 1;
         return 1;
     }
@@ -2047,6 +2068,17 @@ static int assemble_line(char *line) {
             char q = *s++;
             while (*s && *s != q) lit((unsigned char)*s++);
         }
+        return 1;
+    }
+    if (cpu_6800) {
+        uint8_t raw[4];
+        int n = op6800_encode(mnem, operand, S()->pc & 0xFFFF, a9_eval6800, NULL, raw);
+        if (n < 0) {
+            fprintf(stderr, "unknown mnemonic: %s\n", mnem);
+            errors++;
+            return 1;
+        }
+        for (int bi = 0; bi < n; bi++) lit(raw[bi]);
         return 1;
     }
     /* 6800 names the 6809 listing expands to more than one instruction. */
@@ -2726,7 +2758,8 @@ static void reset_pass2(void) {
     ifsp = 0;
     star_valid = 0;
     direct_page = 0;
-    cpu_6309 = 0;
+    cpu_6309 = cli_6309;
+    cpu_6800 = cli_6800;
     list_on = 1;
     mac_def = -1;
     mac_skip = 0;
@@ -2748,13 +2781,23 @@ int main(int argc, char **argv) {
         if (strcmp(argv[i], "-l") == 0 && i + 1 < argc) listing = argv[++i];
         else if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) output = argv[++i];
         else if (strcmp(argv[i], "-nh") == 0) noheader = 1;
-        else if (argv[i][0] == '-') usage(argv[0]);
+        else if (strcmp(argv[i], "-c") == 0 && i + 1 < argc) {
+            const char *m = argv[++i];
+            if (strcmp(m, "6809") == 0) { cli_6309 = 0; cli_6800 = 0; }
+            else if (strcmp(m, "6309") == 0) { cli_6309 = 1; cli_6800 = 0; }
+            else if (strcmp(m, "6800") == 0) { cli_6309 = 0; cli_6800 = 1; }
+            else usage(argv[0]);
+        } else if (argv[i][0] == '-') usage(argv[0]);
         else if (nfiles < 64) files[nfiles++] = argv[i];
     }
     if (nfiles == 0) usage(argv[0]);
     const char *infile = files[0];
+    cpu_6309 = cli_6309;
+    cpu_6800 = cli_6800;
     if (!noheader) {
-        banner("Binary Systems, Inc. 6809 Assembler", VERSION, COPYRIGHT);
+        banner(cli_6800 ? "Binary Systems, Inc. 6800 Assembler"
+                        : "Binary Systems, Inc. 6809 Assembler",
+               VERSION, COPYRIGHT);
         time_t now = time(NULL);
         struct tm *tm = localtime(&now);
         printf("%02d/%02d/%02d    %02d:%02d:%02d\n",

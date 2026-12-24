@@ -1,0 +1,135 @@
+.TH XC9 1 "23 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+xc9 \- K&R C compiler driver for the 6809
+.SH SYNOPSIS
+.B xc9
+.RI [ options ]
+.I file.c ...
+.SH DESCRIPTION
+.B xc9
+chains
+.BR xc_1 ,
+.BR xc9_3 ,
+.BR a9 ,
+and
+.B xld
+and emits 6809 object code.
+C targets the 6809.
+A 6800 CPU switch is rejected.
+.PP
+The language subset this source implements covers what
+.I hello.c
+needs:
+a shebang line, comments,
+.BR int ,
+.BR void ,
+and
+.B char
+functions, string and integer arguments, calls, and
+.BR return .
+The original pass 1 preprocessor is not implemented.
+.PP
+Calls pass 16-bit arguments on
+.BR S ,
+left to right, with the byte count in
+.BR A .
+The callee removes them and returns the result in
+.BR D .
+.B printf
+and
+.B .LINK
+come from
+.IR rnlib9.lib .
+.PP
+For each
+.I .c
+file the driver runs
+.BR xc_1 ,
+.BR xc9_3 ,
+and
+.BR a9 ,
+then assembles
+.IR cstart.asm ,
+.IR chario.asm ,
+.IR clrio.asm ,
+and
+.I stdio.asm
+from
+.I ../lib/src
+relative to the
+.B xc9
+binary, writes
+.IR default.dir ,
+and links.
+.SH OPTIONS
+.TP
+.BI \-o " file"
+Absolute image.
+The default is the first source with
+.B .c
+removed and
+.B .mik
+added, in that source's directory.
+.TP
+.BI \-map " file"
+Linker map.
+The default map is
+.I link.map
+inside the temporary directory.
+.TP
+.B \-list
+Keep the assembly listing next to the source, named
+.IR stem .lst .
+.TP
+.B \-nh
+No banner.
+Passes
+.B \-nh
+to
+.BR xc_1 ,
+.BR xc9_3 ,
+.BR a9 ,
+and
+.BR xld .
+.TP
+.B \-v
+Show pass banners.
+Passes
+.B \-v
+instead of
+.BR \-nh .
+.TP
+.BR \-I path ", " \-Ipath
+Passed through to
+.BR xc_1 .
+This front end does not search include files.
+.TP
+other \- options
+stderr:
+.BI "warning: option " name " not used by this driver" .
+The driver continues.
+.SH EXIT STATUS
+No source file prints
+.B error on file: no C source files
+and exits 1.
+More than 16 sources abort.
+A pass that exits non-zero stops the driver with that status.
+An unsatisfied external prints
+.BI "xc9: unsatisfied external " name
+and exits 1.
+Success prints
+.BI xc9: " image"
+and exits 0.
+.SH EXAMPLES
+.nf
+xc9 \-o tmp/c\-hello.mik \-map tmp/c\-hello.map tests/c/hello.c
+.fi
+.SH SEE ALSO
+.BR xc_1 (1),
+.BR xc9_3 (1),
+.BR a9 (1),
+.BR xld (1),
+.BR mimic (1),
+.BR mimic\-cc09 (1)
+.SH AUTHORS
+Binary Systems, Inc.

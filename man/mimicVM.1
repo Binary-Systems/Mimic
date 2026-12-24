@@ -1,0 +1,255 @@
+.TH MIMICVM 1 "24 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+mimicVM \- standalone Mimic virtual machine
+.SH SYNOPSIS
+.B mimicVM
+.RB [ \-c
+.IR 6800 | 6809 | 6309 ]
+.RB [ \-\-ice
+.IR stdio | unix:PATH | tcp:PORT ]
+.RB [ \-a
+.IR ADDR ]
+.RB [ \-l
+.IR file ]
+.br
+.RB [ \-\-acia
+.IR ADDR [= term | unix:PATH | tcp:PORT ]]
+.RB [ \-\-EXORciser ]
+.RB [ \-\-EXORterm ]
+.br
+.RB [ \-\-CoCo ]
+.RB [ \-\-CoCo1 ]
+.RB [ \-\-CoCo2 ]
+.RB [ \-\-CoCo3 ]
+.RB [ \-\-Dragon ]
+.RB [ \-\-APF ]
+.RB [ \-\-Votrax
+.RI [ ADDR ]]
+.RB [ \-\-OKI
+.RI [ ADDR ]]
+.br
+.RB [ \-\-Panel
+.RI [ ADDR ]]
+.RB [ \-\-name
+.IR NAME ]
+.RB [ \-\-roms
+.IR DIR ]
+.RB [ \-\-disk
+.IR PATH ]
+.RB [ \-\-EXORdisk
+.RI [ PATH ]]
+.RI [ file ]
+.SH DESCRIPTION
+.B mimicVM
+is the virtual machine.
+It is not
+.BR mimic\-cc09
+and it does not call
+.BR xc9 .
+A process runs
+.BR 6800 ,
+.BR 6809 ,
+or
+.BR 6309 .
+The default is a 6309 starting in 6809 emulation mode.
+.B \-\-EXORterm
+defaults to a 6800 core.
+.PP
+.B mimic
+is the SuperMon interface and starts at least one
+.BR mimicVM .
+.B mimicVM
+still starts by itself from the shell when the needed parameters are given.
+.PP
+With no
+.BR \-\-ice ,
+.B mimicVM
+loads the file and runs from the reset vector at
+.BR FFFE ,
+or from
+.BR \-a .
+A standalone run advertises
+.I /tmp/mimic\-vm\-PID.sock
+so a later
+.B mimic
+can attach.
+A write to
+.B $FF00
+is one byte on stdout unless ICE owns stdio.
+.PP
+A shebang skips the
+.B #!
+line, loads the rest as S-record, Intel HEX, or raw binary, and runs at
+the reset vector:
+.PP
+.nf
+#!/usr/bin/env mimicVM
+.fi
+.PP
+Machine maps, ACIA links, speech boards, and the PIA panel are
+.B mimicVM
+options.
+They are not part of the size-gate
+.B mimicVM\-tiny
+build, which is not installed.
+.SH OPTIONS
+.TP
+.BI \-c " 6800|6809|6309"
+CPU model.
+.TP
+.BI \-\-ice " stdio|unix:" PATH | tcp: PORT
+ICE slave.
+.B mimic
+is the master.
+.TP
+.BI \-a " ADDR"
+Start address.
+.TP
+.BI \-l " file"
+Load file.
+.TP
+.BI \-\-acia " ADDR" [= LINK ]
+Map a 6850.
+.I LINK
+.B term
+uses the host terminal.
+.BI unix: PATH
+or
+.BI tcp: PORT
+links that ACIA to another
+.BR mimicVM .
+The first opener of a UNIX path listens; the peer connects.
+.TP
+.BI \-\-pia " ADDR"
+Map a 6821 PIA at this base.
+.TP
+.B \-\-EXORciser
+Motorola EXORciser.
+Boots EXBUG from the ROM cache.
+.TP
+.B \-\-EXORterm
+EXORterm 155.
+Defaults to a 6800 core even when
+.B \-c
+names another CPU.
+.TP
+.B \-\-CoCo
+Color Computer 3 with GIME, 512K RAM, 80-column text,
+Super Extended Color BASIC 2.0, and Disk BASIC 2.1.
+The instance name is
+.BR CoCo3 .
+.B \-\-CoCo3
+starts the same machine.
+.TP
+.B \-\-CoCo1
+64K Color Computer 1 with Color BASIC 1.2 and the SAM.
+.TP
+.B \-\-CoCo2
+64K Color Computer 2 with Color BASIC 1.4 and lowercase.
+.B \-\-Coco ,
+.BR \-\-Coco1 ,
+.BR \-\-Coco2 ,
+and
+.B \-\-Coco3
+are accepted as the same options.
+The default core is a 6309 starting in 6809 mode.
+.TP
+.B \-\-Dragon
+Dragon 64.
+.TP
+.B \-\-APF
+APF Imagination Machine.
+Forces a 6800 core.
+.TP
+.BR \-\-Votrax " [" ADDR ]
+Speech-PAC PIA.
+Default
+.BR $8400 .
+Phonemes print on stderr.
+.TP
+.BR \-\-OKI " [" ADDR ]
+MSM5205 Real Voice board.
+Default
+.BR $8400 .
+Sample bytes print on stderr.
+.TP
+.BR \-\-Panel " [" ADDR ]
+BSI PIA board.
+Default
+.BR $8400 .
+.TP
+.BI \-\-name " NAME"
+Alphanumeric instance name, at most 31 characters.
+.TP
+.BI \-\-roms " DIR"
+ROM cache.
+.TP
+.BI \-\-disk " PATH"
+Disk image or, for EXORdisk, a host directory.
+Each CoCo start connects a disk drive.
+With no
+.BR \-\-disk ,
+CoCo copies the cached
+.I 158K\-RS.DSK
+when it is present, or mounts a private blank.
+.TP
+.BR \-\-EXORdisk " [" PATH ]
+Attach the EXORdisk and boot MDOS.
+Implies
+.BR \-\-EXORciser .
+.TP
+.I file
+Program to load.
+.SH EXIT STATUS
+.TP
+.B 0
+Clean halt, or the byte written to
+.BR $FF01 .
+.TP
+.B 1
+Usage or load error.
+.TP
+.B 2
+Illegal opcode or unhandled vector.
+.SH ENVIRONMENT
+.TP
+.B MIMIC_ROMS
+ROM cache.
+.TP
+.B MIMIC_GLASS
+Interactive machine glass stays off when this is
+.BR 0 .
+Clicking the title-bar logo and dragging moves that window.
+The Mac green button, or Control-Command-F, puts that glass
+in full screen. On Linux, F11 does the same.
+Closing the glass, Command-W, or Quit dismisses that window
+and stops the mimicVM.
+.TP
+.B MIMIC_MHZ
+Machine CPU pace in megahertz. Default
+.BR 16 .
+.B 0
+runs uncapped.
+.B 1
+is about the original machine speed.
+The glass still paints the 6847 or EXORterm picture at 60 Hz.
+.SH EXAMPLES
+.nf
+mimicVM program.s19
+mimicVM \-c 6809 \-\-EXORciser
+mimicVM \-c 6809 \-\-EXORdisk
+mimicVM \-\-CoCo
+mimicVM \-c 6809 \-\-Votrax job.hex
+mimicVM \-c 6809 \-\-OKI 1280 job.hex
+mimicVM \-\-acia FCF4=unix:/tmp/acia.sock program.s19
+mimicVM \-\-ice unix:PATH \-c 6809 program.s19
+.fi
+.SH SEE ALSO
+.BR mimic (1),
+.BR mimic09 (1),
+.BR mimic\-supermon (1),
+.BR mimic\-ice (7),
+.BR mimic\-disk (7),
+.BR mimic (7)
+.SH AUTHORS
+Binary Systems, Inc.

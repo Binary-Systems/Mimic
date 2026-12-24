@@ -1,0 +1,53 @@
+#!/bin/sh
+# EXOR — start EXORciser, EXORdisk, and an EXORterm mimicVM.
+# SuperMon is a later mimic attach.
+set -eu
+HERE=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+if [ -x "$HERE/mimicVM" ]; then
+    MV="$HERE/mimicVM"
+elif [ -x "$HERE/../mimic/bin/mimicVM" ]; then
+    MV="$HERE/../mimic/bin/mimicVM"
+elif [ -x "$HERE/../bin/mimicVM" ]; then
+    MV="$HERE/../bin/mimicVM"
+elif command -v mimicVM >/dev/null 2>&1; then
+    MV=$(command -v mimicVM)
+else
+    echo "EXOR: mimicVM not found; build Mimic or put mimicVM on PATH" >&2
+    exit 1
+fi
+
+ACIA="/tmp/mimic-acia-exor-$$.sock"
+rm -f "$ACIA"
+EXOR_PID=
+TERM_PID=
+
+cleanup() {
+    if [ -n "${TERM_PID}" ]; then kill "$TERM_PID" 2>/dev/null || true; fi
+    if [ -n "${EXOR_PID}" ]; then kill "$EXOR_PID" 2>/dev/null || true; fi
+    rm -f "$ACIA"
+}
+trap cleanup EXIT INT TERM
+
+"$MV" --EXORciser --EXORdisk --acia "FCF4=unix:$ACIA" "$@" </dev/null &
+EXOR_PID=$!
+
+i=0
+while [ ! -S "$ACIA" ]; do
+    if ! kill -0 "$EXOR_PID" 2>/dev/null; then
+        echo "EXOR: EXORciser mimicVM exited before the ACIA listened" >&2
+        exit 1
+    fi
+    i=$((i + 1))
+    if [ "$i" -gt 100 ]; then
+        echo "EXOR: EXORciser ACIA did not listen" >&2
+        exit 1
+    fi
+    sleep 0.05
+done
+
+"$MV" -c 6800 --EXORterm --acia "EF00=unix:$ACIA" &
+TERM_PID=$!
+
+while kill -0 "$EXOR_PID" 2>/dev/null && kill -0 "$TERM_PID" 2>/dev/null; do
+    sleep 0.2
+done

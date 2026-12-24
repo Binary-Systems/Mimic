@@ -1,0 +1,126 @@
+.TH COCO 1 "24 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+CoCo, Coco \- start a Color Computer
+.SH SYNOPSIS
+.B CoCo
+.RI [ mimicVM-options ]
+.SH DESCRIPTION
+.B CoCo
+starts a Radio Shack Color Computer
+.B mimicVM
+and runs it.
+That start does not launch
+.BR mimic .
+A later
+.B mimic
+with no machine option attaches to the running machine.
+.PP
+.nf
+mimicVM \-\-CoCo
+mimicVM \-\-CoCo1
+mimicVM \-\-CoCo2
+mimicVM \-\-CoCo3
+.fi
+.PP
+.B \-\-CoCo
+starts a Color Computer 3 with the GIME, 512K RAM, 80-column text,
+Super Extended Color BASIC 2.0, and Disk BASIC 2.1.
+The mimicVM name is
+.BR CoCo3 .
+.B \-\-CoCo3
+starts the same machine.
+.B \-\-CoCo1
+starts a 64K Color Computer 1 with Color BASIC 1.2, the SAM, and the MC6847 character ROM.
+.B \-\-CoCo2
+starts a 64K Color Computer 2 with Color BASIC 1.4, lowercase, and the MC6847T1 character ROM.
+.B \-\-Coco ,
+.BR \-\-Coco1 ,
+.BR \-\-Coco2 ,
+and
+.B \-\-Coco3
+are accepted as the same options.
+On a case-sensitive filesystem the
+.B Coco
+command is an alias of
+.BR CoCo .
+.PP
+The Mac glass puts the matching Tandy nameplate in the window bar.
+Clicking that nameplate and dragging moves the window.
+The square icon shows TANDY and the color bars at the top,
+then COLOR COMPUTER 1, 2, or 3.
+A CoCo 1 nameplate reads 64KB COLOR COMPUTER.
+A CoCo 2 nameplate reads 64KB COLOR COMPUTER 2.
+A CoCo 3 nameplate reads 512K COLOR COMPUTER 3.
+The glass draws the 6847 display on a CoCo 1 or CoCo 2, including the color-changing BASIC cursor.
+A CoCo 3 glass title is
+.BR CoCo3 .
+A CoCo 3 starts in that compatible 32-column mode.
+.B WIDTH 40
+selects GIME 40-column text.
+.B WIDTH 80
+selects GIME 80-column text.
+The keyboard strobes columns on PIA0
+.B $FF02
+and senses rows on
+.BR $FF00 .
+SHIFT is column 7 row 6.
+Caps Lock, or a host NUL, presses SHIFT-0, the Color BASIC lowercase toggle.
+CoCo 2 and CoCo 3 then store lowercase letters as
+.BR $01 \- $1A .
+CoCo 1 has no lowercase.
+The Mac Delete key and the Linux BackSpace and Delete keys press
+the left arrow, which Color BASIC uses as backspace.
+Control-C presses BREAK and stops a running BASIC program.
+On Linux, Control-Shift-C copies.
+The Mac green button, or Control-Command-F, puts the glass
+in full screen. On Linux, F11 does the same.
+.PP
+Each CoCo start connects a disk drive.
+.B \-\-disk PATH
+mounts a CoCo
+.IR .dsk .
+With no
+.BR \-\-disk ,
+CoCo copies the cached
+.I 158K\-RS.DSK
+when it is present, or mounts a private blank.
+Disk BASIC
+.BR DIR ,
+.BR SAVE ,
+.BR LOAD ,
+and
+.B RUN
+use that drive.
+.PP
+Drag to select glass text, release to copy, Command-C copies, and
+Command-V types the clipboard.
+Closing the glass, Command-W, or Quit dismisses that window
+and stops the mimicVM.
+Start
+.B mimic
+later to attach Mimic SuperMon to this machine.
+.SH ENVIRONMENT
+.TP
+.B MIMIC_ROMS
+ROM cache.
+.TP
+.B MIMIC_GLASS
+.B 0
+keeps host-terminal paint.
+.B 1
+opens the glass without a TTY.
+.TP
+.B MIMIC_MHZ
+CPU pace in megahertz. Default
+.BR 16 .
+.B 0
+runs uncapped. The glass still paints the 6847 or GIME picture at 60 Hz.
+.SH SEE ALSO
+.BR mimic (1),
+.BR mimicVM (1),
+.BR Dragon (1),
+.BR APF (1),
+.BR mimic\-disk (7),
+.BR mimic\-fetch\-roms (1)
+.SH AUTHORS
+Binary Systems, Inc.

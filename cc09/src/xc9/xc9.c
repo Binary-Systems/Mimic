@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <unistd.h>
 #include <sys/wait.h>
 #include <stdint.h>
@@ -23,6 +24,7 @@ static char exe_dir[1024];
 
 static void usage(const char *argv0) {
     fprintf(stderr, "Usage: %s [options] file.c ...\n", argv0);
+    fprintf(stderr, "C targets the 6809. A 6800 CPU switch is rejected.\n");
     fprintf(stderr, "  -o file   absolute image (.mik)\n");
     fprintf(stderr, "  -map file linker map\n");
     fprintf(stderr, "  -list     keep the assembly listing\n");
@@ -139,6 +141,15 @@ int main(int argc, char **argv) {
         else if (strncmp(argv[i], "-I", 2) == 0) {
             if (argv[i][2]) ipath = argv[i];
             else if (i + 1 < argc) ipath = argv[++i];
+        } else if (strcmp(argv[i], "-c") == 0 || strncmp(argv[i], "-c", 2) == 0) {
+            const char *m = argv[i];
+            if (strcmp(argv[i], "-c") == 0 && i + 1 < argc) m = argv[++i];
+            else if (strncmp(argv[i], "-c", 2) == 0) m = argv[i] + 2;
+            if (strcasecmp(m, "6800") == 0) {
+                fprintf(stderr, "xc9: C targets the 6809. The 6800 switch is rejected.\n");
+                return 1;
+            }
+            fprintf(stderr, "xc9: C targets the 6809. Ignoring CPU switch %s.\n", m);
         } else if (argv[i][0] == '-') {
             fprintf(stderr, "warning: option %s not used by this driver\n", argv[i]);
         } else if (nsrc < 16) srcs[nsrc++] = argv[i];

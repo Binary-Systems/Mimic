@@ -1,0 +1,87 @@
+.TH DRAGON 1 "24 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+Dragon \- start a Dragon 64
+.SH SYNOPSIS
+.B Dragon
+.RI [ mimicVM-options ]
+.SH DESCRIPTION
+.B Dragon
+starts a Dragon 64
+.B mimicVM
+and runs it.
+That start does not launch
+.BR mimic .
+A later
+.B mimic
+with no machine option attaches to the running machine.
+.PP
+.nf
+mimicVM \-\-Dragon
+.fi
+.PP
+The machine has the 1982 32K BASIC ROM, the 1983 64K BASIC ROM,
+and the MC6847 character ROM.
+DragonDOS 4.2 loads when that dump is cached.
+.PP
+The glass draws the 6847 display.
+The keyboard uses PIA0 the same way as the CoCo:
+columns on
+.BR $FF02 ,
+rows on
+.BR $FF00 .
+SHIFT is column 7 row 6.
+The Mac Delete key and the Linux BackSpace and Delete keys press
+the left arrow, which Dragon BASIC uses as backspace.
+Control-C presses BREAK and stops a running BASIC program.
+On Linux, Control-Shift-C copies.
+Clicking the title-bar logo and dragging moves the window.
+The Mac green button, or Control-Command-F, puts the glass
+in full screen. On Linux, F11 does the same.
+.PP
+.B \-\-disk PATH
+mounts a Dragon
+.IR .dsk .
+With no
+.BR \-\-disk ,
+Dragon mounts a private formatted blank.
+DragonDOS
+.BR DIR ,
+.BR SAVE ,
+.BR LOAD ,
+and
+.B RUN
+use that drive.
+Dragon 64
+.B EXEC
+still enters 64K mode.
+.PP
+Drag to select glass text, release to copy, Command-C copies, and
+Command-V types the clipboard.
+Closing the glass, Command-W, or Quit dismisses that window
+and stops the mimicVM.
+Start
+.B mimic
+later to attach Mimic SuperMon to this machine.
+.SH ENVIRONMENT
+.TP
+.B MIMIC_ROMS
+ROM cache.
+.TP
+.B MIMIC_GLASS
+.B 0
+keeps host-terminal paint.
+.TP
+.B MIMIC_MHZ
+CPU pace in megahertz. Default
+.BR 16 .
+.B 0
+runs uncapped. The glass still paints the 6847 picture at 60 Hz.
+.SH SEE ALSO
+.BR mimic (1),
+.BR mimicVM (1),
+.BR CoCo (1),
+.BR APF (1),
+.BR mimic\-disk (7),
+.BR mimic\-fetch\-roms (1)
+.SH AUTHORS
+Binary Systems, Inc.

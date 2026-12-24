@@ -1,0 +1,106 @@
+.TH A9 1 "23 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+a9 \- 6800, 6809, and Hitachi 6309 assembler
+.SH SYNOPSIS
+.B a9
+.I input-files
+.RB [ \-l
+.IR listing-file ]
+.RB [ \-o
+.IR output-file ]
+.RB [ \-nh ]
+.RB [ \-c
+.IR 6800 | 6809 | 6309 ]
+.SH DESCRIPTION
+.B a9
+is a two-pass assembler.
+It accepts WINTEK spellings and the Motorola EXORciser / MDOS
+macro-assembler mnemonics and directives that this source implements,
+and it writes relocatable S-records.
+Hitachi 6309 instructions assemble to Hitachi opcodes.
+.PP
+The default CPU is 6809.
+A 6800 spelling such as
+.B LDAA
+or
+.B PSHA
+emits 6809 bytes unless
+.B \-c 6800
+or
+.B OPT 6800
+is set.
+.B PSHA
+is
+.BR "34 02"
+in 6809 mode.
+.B INX
+encoded as
+.B 08
+is 6800.
+.PP
+This is not a full MDOS RASM.
+.BR FAIL ,
+.BR COMM ,
+.BR CSCT ,
+.BR IDNT ,
+and
+.B REG
+are not implemented.
+.SH OPTIONS
+.TP
+.I input-files
+One or more source paths, up to 64.
+They are assembled as one module, pass 1 then pass 2.
+.TP
+.BI \-l " listing-file"
+Write a listing.
+If the listing cannot be opened, a warning is printed and assembly continues.
+.TP
+.BI \-o " output-file"
+Object path.
+The default is the first input with its extension replaced by
+.BR .rel .
+.TP
+.B \-nh
+Suppress the banner and the date line.
+.TP
+.BI \-c " 6800|6809|6309"
+Select the opcode family.
+.SH OUTPUT
+With at least one input file and without
+.BR \-nh ,
+stdout begins:
+.PP
+.nf
+Binary Systems, Inc. 6809 Assembler, Version 3.1r0
+Copyright 2026 Binary Systems, Inc.
+.fi
+.PP
+After pass 2 the assembler always prints
+.BI "Assembled " first-input " \-> " object
+and, when
+.B \-l
+was given,
+.BI "Listing: " path .
+The object file is written even when the source has errors.
+Errors go to stderr.
+.SH EXIT STATUS
+.B 1
+when there are no arguments, no input file, an unknown option, or any
+assembly error was counted.
+.B 0
+otherwise.
+.SH EXAMPLES
+.nf
+a9 cc09/lib/src/cstart.asm \-l /tmp/cstart.lst \-o /tmp/cstart.rel
+a9 prog.asm \-nh \-o prog.rel
+a9 \-c 6800 prog.asm \-o prog.rel
+.fi
+.SH SEE ALSO
+.BR xld (1),
+.BR xc9 (1),
+.BR hex (1),
+.BR mimic (1),
+.BR mimic\-cc09 (1)
+.SH AUTHORS
+Binary Systems, Inc.

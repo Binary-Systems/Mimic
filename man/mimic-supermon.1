@@ -1,0 +1,257 @@
+.TH MIMIC\-SUPERMON 1 "24 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+mimic\-supermon \- Mimic SuperMon commands
+.SH DESCRIPTION
+Mimic SuperMon is the monitor in
+.BR mimic .
+There is no prompt character.
+The name is Mimic SuperMon.
+Help is
+.BR ? .
+.B H
+is hunt.
+.PP
+The first letter of a command is case-insensitive.
+The rest of the line is left as typed, so a path keeps its case.
+A prefix sets the radix of any operand:
+.B $
+hex,
+.B +
+decimal,
+.B &
+octal,
+.B %
+binary,
+.B 0x
+hex.
+No prefix means hex.
+.PP
+A line that is only a number prints that value in all four forms.
+.B $2000
+prints
+.BR $2000 ,
+.BR +8192 ,
+.BR &20000 ,
+and
+.BR %10000000000000 .
+.PP
+On a terminal, the arrow keys move through the lines the monitor has drawn.
+A pipe or a script stays on the line reader.
+.SH COMMANDS
+.TP
+.B r
+Print the register names, then one
+.B ;
+value line.
+.TP
+.B ;
+With
+.BR = ,
+set named registers.
+On a 6809 or 6309 the names are
+.BR PC ,
+.BR CC ,
+.BR A ,
+.BR B ,
+.BR D ,
+.BR E ,
+.BR F ,
+.BR W ,
+.BR Q ,
+.BR DP ,
+.BR X ,
+.BR Y ,
+.BR U ,
+.B S
+or
+.BR SP ,
+.BR V ,
+.BR MD .
+On a 6800 the names are
+.BR PC ,
+.BR CC ,
+.BR A ,
+.BR B ,
+.BR D ,
+.BR X ,
+and
+.B S
+or
+.BR SP .
+Without
+.BR = ,
+eight numbers on a 6809 or 6309 are PC, CC, A, B, X, Y, U, S.
+Six numbers on a 6800 are PC, CC, A, B, X, SP.
+.TP
+.BI m " [start [end]]"
+Eight-byte hex and ASCII lines, each starting with
+.BR > .
+One address, or none, shows 12 lines.
+.TP
+.BI > addr " bytes"
+Write bytes onto that line.
+A
+.B :
+stops the parse so the ASCII tail is left alone.
+.TP
+.BI d " [start [end]]"
+Disassemble.
+Lines start with
+.BR . .
+.TP
+.BI a " addr mnem"
+Assemble one instruction for the selected CPU.
+.B 6809
+and
+.B 6309
+use those opcodes.
+.B 6800
+uses 6800 opcodes.
+.B a addr
+prompts until a blank line.
+.TP
+.BI f " start end value"
+Fill the inclusive range.
+.TP
+.BI g " [addr]"
+Run from that address, or from PC.
+Stops on halt, a breakpoint, or Ctrl-C.
+On
+.BR mimic ,
+.B g
+runs every attached
+.B mimicVM
+so linked ACIAs can exchange bytes.
+.TP
+.BI j " addr"
+Push a return and call that address.
+.B RTS
+comes back to the monitor.
+.TP
+.BI h " start end pattern"
+Hunt the inclusive range.
+A leading quote takes the rest of the line as text.
+.TP
+.BI t " start end dest"
+Copy the inclusive range.
+.TP
+.BI c " start end dest"
+Compare the inclusive range.
+.TP
+.BI l " path [addr]"
+Load a POSIX file.
+.TP
+.BI s " path start end [fmt]"
+Save an inclusive POSIX file.
+.I fmt
+is
+.B S19
+(the default),
+.BR IHEX ,
+or
+.BR BIN .
+.TP
+.B x
+Exit.
+.B Q
+also exits.
+.TP
+.B @
+One-line reject.
+Host files are
+.B l
+and
+.BR s .
+.TP
+.B ?
+This command list.
+.SH MIMIC EXTRAS
+.TP
+.BI S " [n]"
+Step
+.I n
+instructions.
+.I n
+is decimal.
+An empty argument steps once.
+A path, slash, dot, or quote is a save, not a step.
+.TP
+.BI B " [addr]"
+Toggle a breakpoint.
+No address lists them.
+.TP
+.B BC
+Clear every breakpoint.
+.TP
+.BI ! " command"
+Run a host shell command.
+.TP
+.BI : addr " bytes"
+Poke bytes.
+.TP
+.BR IRQ ", " FIRQ ", " NMI
+Assert that interrupt.
+The word must be the whole command.
+.TP
+.B vm
+List
+.B mimicVM
+instances.
+The command is case-insensitive.
+.B vm name
+or
+.B vm n
+selects one.
+.B vm +
+starts another
+.B mimicVM
+process.
+.B vm name NAME
+renames the current instance.
+.B vm kill
+.RI [ name ]
+stops one.
+.TP
+.B pia
+PIA panel for a BSI board.
+Input bits are switches.
+Output bits are red LEDs.
+On Mac Terminal or xterm, click a switch or press F1\-F8.
+On a GIGI, use PF1\-PF4, the digits 1\-8, Tab, and A for ACK.
+Q returns to SuperMon.
+SuperMon
+.B ?
+help names the panel without BSI or GIGI.
+Those terminal details stay in this page.
+.SH REGISTERS
+On a 6809 or 6309:
+.PP
+.nf
+PC CC EFHINZVC A B E F DP X Y U S V MD
+.fi
+.PP
+On a 6800:
+.PP
+.nf
+PC CC HINZVC A B X SP
+.fi
+.PP
+SuperMon follows the selected
+.B mimicVM
+CPU, so
+.B vm n
+reprints that target's register line.
+An EXORterm defaults to a 6800 core, so
+.B vm EXORterm
+prints the 6800 register line.
+.PP
+.B mimic
+exits with
+.BR "Exiting mimic."
+.SH SEE ALSO
+.BR mimic (1),
+.BR mimic09 (1),
+.BR mimicVM (1),
+.BR mimic\-ice (7)
+.SH AUTHORS
+Binary Systems, Inc.

@@ -1,0 +1,116 @@
+.TH MIMIC 7 "24 December 2026" "Mimic" "Mimic Miscellaneous"
+.SH NAME
+mimic \- 6800, 6809, and Hitachi 6309 toolchain and emulator
+.SH DESCRIPTION
+Mimic is a toolchain and emulator for Motorola 6800, Motorola 6809, and
+Hitachi 6309 software on macOS and UNIX.
+.PP
+.BR cc09
+recreates the assembler, relocatable linker, and K&R C compiler:
+.BR a9 (1),
+.BR xld (1),
+.BR xc9 (1),
+.BR xc_1 (1),
+.BR xc9_3 (1),
+and
+.BR hex (1).
+.PP
+.BR mimic (1)
+starts one or more
+.B mimicVM
+processes and debugs them with Mimic SuperMon.
+The default core is a 6309 starting in 6809 mode.
+.B LDMD
+with bit 0 set starts native 6309 execution.
+.BR mimicVM (1)
+is the standalone virtual machine.
+.BR mimic09 (1)
+runs
+.BR mimic .
+.PP
+.BR EXOR (1),
+.BR CoCo (1),
+.BR Dragon (1),
+and
+.BR APF (1)
+start those machines as
+.B mimicVM
+processes.
+A later
+.B mimic
+attaches to the running machines.
+.BR mimic\-cc09 (1)
+assembles or compiles a source file and runs it on
+.BR mimic .
+.PP
+Machine ROMs and disk images stay out of the Mimic tree.
+.BR mimic\-fetch\-roms (1)
+fills
+.IR ~/.mimic/roms .
+Disk layouts are in
+.BR mimic\-disk (7).
+SuperMon commands are in
+.BR mimic\-supermon (1).
+ICE framing is in
+.BR mimic\-ice (7).
+The operator guide is
+.IR docs/user\-manual.md
+in the Mimic tree.
+.SH ENVIRONMENT
+.TP
+.B MIMIC_ROMS
+ROM and disk cache. Default
+.IR ~/.mimic/roms .
+.TP
+.B MIMIC_GLASS
+.B 0
+keeps host-terminal paint.
+.B 1
+opens machine glass even without a TTY.
+Clicking the title-bar logo and dragging moves that window.
+The Mac green button, or Control-Command-F, puts that glass
+in full screen. On Linux, F11 does the same.
+Closing the glass, Command-W, or Quit dismisses that window
+and stops the mimicVM.
+.TP
+.B MIMIC_MHZ
+Machine CPU pace in megahertz. Default
+.BR 16 .
+.B 0
+runs uncapped.
+.B 1
+is about the original machine speed.
+The glass still draws the 6847 or EXORterm picture, at 60 Hz.
+.SH FILES
+.TP
+.I ~/.mimic/roms
+Cached machine ROMs and disk images.
+.TP
+.I /tmp/mimic\-ice\-PID\-N.sock
+ICE sockets created by
+.BR mimic .
+.TP
+.I /tmp/mimic\-vm\-PID.sock
+ICE socket advertised by a standalone
+.B mimicVM
+so a later
+.B mimic
+can attach.
+.SH SEE ALSO
+.BR a9 (1),
+.BR xld (1),
+.BR xc9 (1),
+.BR hex (1),
+.BR mimic (1),
+.BR mimic09 (1),
+.BR mimicVM (1),
+.BR mimic\-cc09 (1),
+.BR mimic\-supermon (1),
+.BR EXOR (1),
+.BR CoCo (1),
+.BR Dragon (1),
+.BR APF (1),
+.BR mimic\-ice (7),
+.BR mimic\-disk (7)
+.SH AUTHORS
+Binary Systems, Inc.

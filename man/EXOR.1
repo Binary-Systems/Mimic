@@ -1,0 +1,74 @@
+.TH EXOR 1 "24 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+EXOR \- start EXORciser, EXORdisk, and an EXORterm glass
+.SH SYNOPSIS
+.B EXOR
+.RI [ mimicVM-options ]
+.SH DESCRIPTION
+.B EXOR
+starts a complete Motorola EXORciser session as
+.B mimicVM
+processes:
+.PP
+.nf
+mimicVM \-\-EXORciser \-\-EXORdisk
+mimicVM \-c 6800 \-\-EXORterm
+.fi
+.PP
+That start attaches the EXORdisk, wires the two ACIAs, runs the pair,
+and boots MDOS.
+It does not launch
+.BR mimic .
+A later
+.B mimic
+with no machine option attaches to those running mimicVMs.
+The EXORciser is the original 8-bit EXORciser, not an EXORciser II
+and not the 68000 EXORmacs.
+.PP
+Type on the EXORterm glass.
+The Mac Delete key and the Linux BackSpace and Delete keys send
+DEL, which MDOS uses as backspace.
+Control-C is the EXORterm BREAK key and raises a serial break
+so MDOS can stop a running command or BASIC program.
+On Linux, Control-Shift-C copies.
+Clicking the title-bar logo and dragging moves the window.
+The Mac green button, or Control-Command-F, puts the glass
+in full screen. On Linux, F11 does the same.
+Closing the glass, Command-W, or Quit dismisses that window
+and stops the EXORterm mimicVM.
+Start
+.B mimic
+later to attach Mimic SuperMon.
+.B vm EXORterm
+then selects the EXORterm so
+.B M E080
+can show the screen.
+.PP
+Extra arguments are passed to the EXORciser
+.BR mimicVM .
+The launcher looks for
+.B mimicVM
+beside itself, then in the Mimic tree, then on
+.BR PATH .
+.SH ENVIRONMENT
+.TP
+.B MIMIC_ROMS
+ROM and disk cache.
+.TP
+.B MIMIC_GLASS
+.B 0
+keeps host-terminal paint.
+.TP
+.B MIMIC_MHZ
+CPU pace in megahertz. Default
+.BR 16 .
+.B 0
+runs uncapped. The EXORterm glass still paints at 60 Hz.
+.SH SEE ALSO
+.BR mimic (1),
+.BR mimicVM (1),
+.BR mimic\-supermon (1),
+.BR mimic\-disk (7),
+.BR mimic\-fetch\-roms (1)
+.SH AUTHORS
+Binary Systems, Inc.

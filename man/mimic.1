@@ -1,0 +1,272 @@
+.TH MIMIC 1 "24 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+mimic \- Mimic SuperMon for one or more mimicVM machines
+.SH SYNOPSIS
+.B mimic
+.RI [ options ]
+.RI [ file ]
+.SH DESCRIPTION
+.B mimic
+debugs
+.BR mimicVM (1)
+processes with Mimic SuperMon.
+Each
+.B mimicVM
+is its own process with one 6800, 6809, or 6309 core.
+.B mimic
+and those processes talk over ICE.
+.PP
+With no machine option,
+.B mimic
+attaches to
+.B mimicVM
+processes that are already running.
+A machine that already has SuperMon attached is skipped.
+If none are running, it starts one
+.B mimicVM
+named
+.BR mimicVM .
+.BR EXOR (1),
+.BR CoCo (1),
+.BR Dragon (1),
+and
+.BR APF (1)
+start those machines as
+.B mimicVM
+processes and do not start
+.BR mimic .
+.B \-\-EXORciser ,
+.BR \-\-EXORterm ,
+.BR \-\-CoCo ,
+.BR \-\-Dragon ,
+and
+.B \-\-APF
+name those instances automatically.
+.B \-\-CoCo
+names that instance
+.BR CoCo3 .
+.B \-\-CoCo1 ,
+.BR \-\-CoCo2 ,
+and
+.B \-\-CoCo3
+name
+.BR CoCo1 ,
+.BR CoCo2 ,
+and
+.BR CoCo3 .
+.B \-\-EXORciser \-\-EXORterm
+starts both machines and wires the EXORciser ACIA at
+.B $FCF4
+to the EXORterm ACIA at
+.B $EF00 .
+.PP
+SuperMon stays on the host terminal.
+Machine glass opens for an interactive EXORterm, CoCo, Dragon, or APF
+when a TTY is present.
+Clicking the title-bar logo and dragging moves that window.
+The Mac green button, or Control-Command-F, puts that glass
+in full screen. On Linux, F11 does the same.
+Closing the glass, Command-W, or Quit dismisses that window
+and stops the mimicVM.
+Type
+.B ?
+for SuperMon help.
+.B vm
+lists attached instances.
+See
+.BR mimic\-supermon (1).
+.SH OPTIONS
+.TP
+.BR \-c ", " \-\-cpu " " 6800 | 6809 | 6309
+CPU for the first machine.
+The default is a 6309 starting in 6809 mode.
+.B \-\-EXORterm
+and
+.B \-\-APF
+force a 6800 core.
+.B \-\-CoCo
+and
+.B \-\-Dragon
+use the default 6309 in 6809 mode unless
+.B \-c 6809
+is given.
+.TP
+.BR \-i ", " \-\-interactive
+Enter Mimic SuperMon.
+.TP
+.BI \-a " ADDR"
+Force the load address for a raw binary.
+.TP
+.BR \-g ", " \-\-go " [" ADDR ]
+Run.
+With no machine option and no
+.BR \-i ,
+.B mimic
+starts a standalone
+.B mimicVM
+and returns when the program halts.
+With a machine option or
+.BR \-i ,
+SuperMon starts and then runs.
+.TP
+.BI \-\-acia " ADDR" [= LINK ]
+Map a 6850 ACIA.
+.I LINK
+is
+.BR term ,
+.BI unix: PATH ,
+or
+.BI tcp: PORT .
+.TP
+.BI \-\-pia " ADDR"
+Map a 6821 PIA at this base.
+.TP
+.B \-\-EXORciser
+Motorola EXORciser.
+.TP
+.B \-\-EXORterm
+EXORterm 155.
+Defaults to a 6800 core.
+.TP
+.BR \-\-EXORdisk " [" PATH ]
+Attach an EXORdisk image or host directory and boot MDOS.
+Implies
+.BR \-\-EXORciser .
+Also starts the attached machines.
+.TP
+.B \-\-CoCo
+Color Computer 3 with GIME, 512K RAM, 80-column text,
+Super Extended Color BASIC 2.0, and Disk BASIC 2.1.
+The mimicVM name is
+.BR CoCo3 .
+.B \-\-CoCo3
+starts the same machine.
+.TP
+.B \-\-CoCo1
+64K Color Computer 1 with Color BASIC 1.2 and the SAM.
+.TP
+.B \-\-CoCo2
+64K Color Computer 2 with Color BASIC 1.4 and lowercase.
+.B \-\-Coco ,
+.BR \-\-Coco1 ,
+.BR \-\-Coco2 ,
+and
+.B \-\-Coco3
+are accepted as the same options.
+.TP
+.B \-\-Dragon
+Dragon 64.
+.TP
+.B \-\-APF
+APF Imagination Machine.
+.TP
+.BR \-\-Votrax " [" ADDR ]
+Votrax Speech-PAC PIA.
+.I ADDR
+defaults to
+.BR 8400 .
+WINTEK jobs use
+.BR 1280 .
+Phonemes print on stderr.
+.TP
+.BR \-\-OKI " [" ADDR ]
+OKI MSM5205 Real Voice board.
+.I ADDR
+defaults to
+.BR 8400 .
+Sample bytes print on stderr.
+.TP
+.BR \-\-Panel " [" ADDR ]
+BSI PIA board for the SuperMon
+.B pia
+panel.
+.I ADDR
+defaults to
+.BR 8400 .
+.TP
+.BI \-\-name " NAME"
+Name the first
+.BR mimicVM .
+.TP
+.BI \-\-disk " PATH"
+Disk image.
+CoCo and Dragon use a
+.IR .dsk .
+APF uses an APD image.
+Each CoCo start connects a disk drive.
+With no
+.BR \-\-disk ,
+CoCo copies the cached
+.I 158K\-RS.DSK
+when it is present, or mounts a private blank.
+.TP
+.BI \-\-roms " DIR"
+ROM cache.
+.TP
+.BI \-\-ice " unix:" PATH
+Attach to a running
+.BR mimicVM .
+.TP
+.BR \-l ", " \-\-load " " FILE
+Load into the first
+.BR mimicVM .
+.TP
+.BR \-v ", " \-\-version
+Print the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Print usage and exit.
+.SH ENVIRONMENT
+.TP
+.B MIMIC_ROMS
+ROM cache. Default
+.IR ~/.mimic/roms .
+.B ./roms
+is also searched.
+.TP
+.B MIMIC_GLASS
+.B 0
+keeps host-terminal paint.
+.B 1
+opens machine glass without a TTY.
+.TP
+.B MIMIC_MHZ
+Machine CPU pace in megahertz. Default
+.BR 16 .
+.B 0
+runs uncapped. The glass still paints at 60 Hz.
+.SH FILES
+.TP
+.I ~/.mimic/roms
+Cached ROMs and disk images.
+.BR mimic\-fetch\-roms (1)
+fills that cache.
+.SH EXAMPLES
+.nf
+mimic
+mimic \-i
+mimic \-l prog.mik \-\-acia 0xF940 \-g
+mimic \-c 6809
+mimic \-\-EXORciser \-\-EXORterm
+mimic \-\-EXORciser \-\-EXORterm \-\-EXORdisk
+mimic \-\-CoCo
+mimic \-\-Dragon
+mimic \-\-APF
+mimic \-\-go \-\-CoCo
+mimic \-\-CoCo \-\-Dragon \-\-APF
+mimic \-c 6809 \-\-Votrax
+mimic \-c 6809 \-\-Panel job.hex
+.fi
+.SH SEE ALSO
+.BR mimicVM (1),
+.BR mimic09 (1),
+.BR mimic\-supermon (1),
+.BR EXOR (1),
+.BR CoCo (1),
+.BR Dragon (1),
+.BR APF (1),
+.BR mimic\-ice (7),
+.BR mimic\-disk (7),
+.BR mimic (7)
+.SH AUTHORS
+Binary Systems, Inc.

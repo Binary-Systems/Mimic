@@ -97,7 +97,8 @@ static uint8_t pcrel[65536];
 
 static void usage(const char *argv0) {
     fprintf(stderr,
-        "Usage: %s [-v] [-nh] [-map mapfile] [userfile ...] [-d dirfile] [-l libfile ...] [-o absfile]\n",
+        "Usage: %s [-v] [-nh] [-map mapfile] [userfile ...] [-d dirfile] [-l libfile ...] [-o absfile]\n"
+        "Accepts 6800 and 6809 relocatable objects. No CPU-family reject.\n",
         argv0);
     exit(1);
 }
@@ -1011,6 +1012,8 @@ int main(int argc, char **argv) {
     }
     if (nuser == 0 && ndf == 0) {
         fprintf(stderr, "no input files\n");
+        fprintf(stderr,
+            "Accepts 6800 and 6809 relocatable objects. No CPU-family reject.\n");
         free(users);
         return 1;
     }

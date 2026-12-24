@@ -1,0 +1,68 @@
+.TH MIMIC\-CC09 1 "23 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+mimic\-cc09 \- assemble or compile a 6809 source file and run it on mimic
+.SH SYNOPSIS
+.B mimic\-cc09
+.I source.asm | source.c
+.SH DESCRIPTION
+.B mimic\-cc09
+is the shebang driver for 6809 assembly and C under the Mimic toolchain.
+.PP
+Make a file executable with a first line such as:
+.PP
+.nf
+#!/usr/bin/env mimic\-cc09
+.fi
+.PP
+Then
+.I ./myprog.asm
+or
+.I ./hello.c
+assembles with
+.BR a9
+or compiles with
+.BR xc9 ,
+links, loads the image into
+.B mimic
+with
+.B \-\-acia 0xF940 ,
+and runs so ACIA I/O appears on the host terminal or pipes.
+.PP
+The driver looks for
+.BR a9 ,
+.BR xld ,
+.BR xc9 ,
+and
+.B mimic
+beside itself, then in the Mimic source tree, then on
+.BR PATH .
+.PP
+This driver is distinct from
+.BR mimicVM .
+A
+.B mimicVM
+shebang is
+.BR "#!/usr/bin/env mimicVM" .
+.SH EXIT STATUS
+.B 1
+when the source is missing, the type is not
+.B .asm
+or
+.BR .c ,
+or a required tool is not found.
+A C compile that fails stops with that status.
+.SH EXAMPLES
+.nf
+mimic\-cc09 tests/c/hello.c
+mimic\-cc09 prog.asm
+PATH=bin:$PATH ./tests/c/hello.c
+.fi
+.SH SEE ALSO
+.BR a9 (1),
+.BR xld (1),
+.BR xc9 (1),
+.BR mimic (1),
+.BR mimicVM (1),
+.BR mimic (7)
+.SH AUTHORS
+Binary Systems, Inc.

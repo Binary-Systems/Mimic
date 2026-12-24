@@ -1,0 +1,17 @@
+#!/bin/sh
+# CoCo — start a Color Computer mimicVM. SuperMon is a later mimic attach.
+set -eu
+HERE=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+if [ -x "$HERE/mimicVM" ]; then
+    MV="$HERE/mimicVM"
+elif [ -x "$HERE/../mimic/bin/mimicVM" ]; then
+    MV="$HERE/../mimic/bin/mimicVM"
+elif [ -x "$HERE/../bin/mimicVM" ]; then
+    MV="$HERE/../bin/mimicVM"
+elif command -v mimicVM >/dev/null 2>&1; then
+    MV=$(command -v mimicVM)
+else
+    echo "CoCo: mimicVM not found; build Mimic or put mimicVM on PATH" >&2
+    exit 1
+fi
+exec "$MV" --CoCo "$@"

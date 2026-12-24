@@ -4,7 +4,7 @@
 * Uses polled output similar to CHARIO.ASM's OUTCH.
 * Intended to be assembled with a9 + linked xld for .mik (the mission "compiles via cc09").
 *
-* Assembled by a9 and linked by xld. The image is what mimic09 runs.
+* Assembled by a9 and linked by xld. The image is what mimic runs.
 * SYNC returns control to the host so -g can finish after the banner.
 *
 * This exercises the ACIA emulation <-> terminal/pipe path for the Mimic mission.
@@ -30,7 +30,7 @@ start
 	BSR	OUTCH
 	LDB	#$0A
 	BSR	OUTCH
-	; SYNC halts so mimic09 -g returns after the banner is written
+	; SYNC halts so mimic -g returns after the banner is written
 spin
 	SYNC
 

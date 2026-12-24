@@ -1,0 +1,110 @@
+.TH XLD 1 "23 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+xld \- relocatable linker for a9 objects
+.SH SYNOPSIS
+.B xld
+.RB [ \-v ]
+.RB [ \-nh ]
+.RB [ \-map
+.IR mapfile ]
+.RI [ userfile " ...]"
+.RB [ \-d
+.IR dirfile ]
+.RB [ \-l
+.IR libfile " ...]"
+.RB [ \-o
+.IR absfile ]
+.SH DESCRIPTION
+.B xld
+reads
+.B a9
+relocatable S-records, places the sections, applies the fixups, and
+writes an absolute S-record image plus an optional map.
+It accepts 6800 and 6809 relocatable objects.
+There is no CPU-family reject.
+.PP
+.B xld
+places relative sections from
+.BR $0100 ,
+with a short
+.B BSCT
+at 0, and honors
+.BR FILE ,
+.BR LIBRARY ,
+.BR SECTION ,
+and
+.BR END .
+.BR MODULE ,
+.BR QUIT ,
+and
+.B DEFINE
+are not implemented.
+.SH OPTIONS
+.TP
+.B \-v
+After a successful link, print the output file and entry on stdout.
+.TP
+.B \-nh
+Suppress the banner.
+The
+.B Link complete
+lines are also suppressed unless
+.B \-v
+is set.
+.TP
+.BI \-map " mapfile"
+Write the map.
+.TP
+.I userfile
+Relocatable objects.
+Each one is linked.
+.TP
+.BI \-d " dirfile"
+Read a directive file.
+Its
+.B FILE
+lines are further objects.
+Its
+.B LIBRARY
+lines are libraries.
+.TP
+.BI \-l " libfile"
+A library, searched for unsatisfied externals.
+Repeatable.
+.TP
+.BI \-o " absfile"
+Absolute image.
+The default name is
+.BR a.mik .
+.SH FILES
+Libraries are opened from the path as given, from the file name in the
+current directory, from the directory that holds the directive file, and
+from
+.I ../lib
+relative to the
+.B xld
+binary.
+.I cc09/lib/rnlib9.lib
+is the runtime
+.B printf
+and
+.B .LINK
+library.
+.SH EXIT STATUS
+.B 0
+on a finished link.
+.B 1
+on an unknown option, no input files, a missing object, a bad checksum,
+or a map that cannot be opened.
+.SH EXAMPLES
+.nf
+xld \-nh prog.rel \-o prog.mik \-map prog.map
+xld \-d app.dir \-l rnlib9.lib \-o app.mik \-map app.map
+.fi
+.SH SEE ALSO
+.BR a9 (1),
+.BR xc9 (1),
+.BR hex (1),
+.BR mimic (1)
+.SH AUTHORS
+Binary Systems, Inc.

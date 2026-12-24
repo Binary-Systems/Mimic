@@ -1,0 +1,82 @@
+.TH APF 1 "24 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+APF \- start an APF Imagination Machine
+.SH SYNOPSIS
+.B APF
+.RI [ mimicVM-options ]
+.SH DESCRIPTION
+.B APF
+starts an APF Imagination Machine
+.B mimicVM
+and runs it.
+That start does not launch
+.BR mimic .
+A later
+.B mimic
+with no machine option attaches to the running machine.
+.PP
+.nf
+mimicVM \-\-APF
+.fi
+.PP
+The machine is 6800.
+It loads the S68047 character ROM, Recker Extended BASIC when that dump
+is cached, 24K RAM, and the FI-100 floppy.
+APF shows the boot menu first.
+Pad key
+.B 1
+starts BASIC, then the keyboard types on that glass.
+APF SHIFT is PIA1 line 6 bit 0.
+The Mac Delete key and the Linux BackSpace and Delete keys press
+RUBOUT, the APF backspace key.
+Control-C presses BREAK and stops a running BASIC program.
+On Linux, Control-Shift-C copies.
+Clicking the title-bar logo and dragging moves the window.
+The Mac green button, or Control-Command-F, puts the glass
+in full screen. On Linux, F11 does the same.
+.PP
+.B \-\-disk PATH
+mounts an APD image.
+With no
+.BR \-\-disk ,
+APF copies the cached
+.I CHIP8\-I.APD
+sample when it is present.
+BASIC
+.BR DIR ,
+.BR "RUN ""file""" ,
+.BR SAVE ,
+and
+.B INIT
+use that drive.
+.PP
+Drag to select glass text, release to copy, Command-C copies, and
+Command-V types the clipboard.
+Closing the glass, Command-W, or Quit dismisses that window
+and stops the mimicVM.
+Start
+.B mimic
+later to attach Mimic SuperMon to this machine.
+.SH ENVIRONMENT
+.TP
+.B MIMIC_ROMS
+ROM cache.
+.TP
+.B MIMIC_GLASS
+.B 0
+keeps host-terminal paint.
+.TP
+.B MIMIC_MHZ
+CPU pace in megahertz. Default
+.BR 16 .
+.B 0
+runs uncapped. The glass still paints the 6847 picture at 60 Hz.
+.SH SEE ALSO
+.BR mimic (1),
+.BR mimicVM (1),
+.BR CoCo (1),
+.BR Dragon (1),
+.BR mimic\-disk (7),
+.BR mimic\-fetch\-roms (1)
+.SH AUTHORS
+Binary Systems, Inc.

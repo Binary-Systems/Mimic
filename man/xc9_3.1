@@ -1,0 +1,60 @@
+.TH XC9_3 1 "23 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+xc9_3 \- 6809 code generator
+.SH SYNOPSIS
+.B xc9_3
+.I icfile1 icfile2 asmfile
+.RB [ \-v ]
+.RB [ \-ns ]
+.RB [ \-ni ]
+.RB [ \-nh ]
+.RB [ \-np ]
+.RB [ \-al ]
+.SH DESCRIPTION
+.B xc9_3
+is the 6809 code generator for
+.BR xc9 .
+Three positional files are required.
+.I icfile1
+and
+.I icfile2
+are the pass 1 intermediates.
+.I asmfile
+is the assembly output.
+.PP
+.B main(void)
+is entered from
+.B cstart
+with
+.B A
+equal to 0.
+The generator writes
+.BR NAM ,
+.BR GLOBAL ,
+.BR EXTERN ,
+.BR PSCT ,
+.B FCB
+for string bytes, and
+.BR END .
+.SH OPTIONS
+.TP
+.B \-nh
+Suppress the banner.
+.TP
+.B \-v
+Request the summary line.
+.TP
+.BR \-ns ", " \-ni ", " \-np ", " \-al
+Accepted.
+They do not change the assembly this generator writes.
+.SH EXIT STATUS
+Any other option prints
+.B unknown option:
+and the usage line, and exits 1.
+A missing intermediate file aborts.
+.SH SEE ALSO
+.BR xc9 (1),
+.BR xc_1 (1),
+.BR a9 (1)
+.SH AUTHORS
+Binary Systems, Inc.

@@ -29,6 +29,7 @@ static void banner(void) {
 static void usage(void) {
     banner();
     fprintf(stderr, "Usage: hex [options] first last <input >output\n");
+    fprintf(stderr, "Accepts 6800 and 6809 absolute images. No CPU-family reject.\n");
     fprintf(stderr, "Available options are:\n");
     fprintf(stderr, "  -W for Wintek PROM pinout\n");
     fprintf(stderr, "  -A for inverting address buffers\n");

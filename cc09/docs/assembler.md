@@ -1,5 +1,7 @@
 # a9 — 6809 and Hitachi 6309 assembler
 
+Installed reference: `man a9`.
+
 `a9` is a two-pass assembler. It accepts WINTEK spellings and the Motorola EXORciser / MDOS macro-assembler mnemonics and directives that this source implements, and it writes relocatable S-records. Hitachi 6309 instructions are assembled to Hitachi opcodes. The object format is [`reloc-srecords.md`](reloc-srecords.md).
 
 This is not a full MDOS RASM. Directives that are absent from the directive table below are not implemented. A 6800 spelling emits 6809 bytes. A job whose listing shows 6800 opcodes (INX as `08`, TAB as `16`) needs a 6800 mode or a separate 6800 assembler.
@@ -178,4 +180,4 @@ The other 6309 mnemonics do not depend on `OPT`. They use Hitachi opcodes:
 
 The listing prints at most three object bytes on a line that assembled more than four, so a five-byte `LDQ` must be checked in the S-record, not only in the listing.
 
-`a9` emits these bytes. The mimic09 interpreter executes `SEXW`, immediate `LDQ`, direct `AIM`, and the E/F loads and adds it already implements. Immediate `LDQ` writes `Q` as `D:W`, so `A`, `B`, `E`, and `F` change. `N` comes from bit 31, `Z` is set when the value is zero, and `V` is cleared. `C` and `H` are left unchanged. The interpreter does not execute the rest of this set. The monitor assembler and disassembler list the set. See [`docs/monitor-commands.md`](../../docs/monitor-commands.md).
+`a9` emits these bytes. The mimic interpreter executes `SEXW`, immediate `LDQ`, direct `AIM`, and the E/F loads and adds it already implements. Immediate `LDQ` writes `Q` as `D:W`, so `A`, `B`, `E`, and `F` change. `N` comes from bit 31, `Z` is set when the value is zero, and `V` is cleared. `C` and `H` are left unchanged. The interpreter does not execute the rest of this set. The monitor assembler and disassembler list the set. See [`docs/monitor-commands.md`](../../docs/monitor-commands.md).

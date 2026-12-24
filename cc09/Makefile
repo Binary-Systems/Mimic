@@ -9,7 +9,9 @@ CFLAGS  ?= -O2 -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200809
 # For debug: CFLAGS += -g
 
 PREFIX  ?= /usr/local
+DESTDIR ?=
 BINDIR  ?= $(PREFIX)/bin
+MANDIR  ?= $(PREFIX)/share/man
 
 TOOLS   = a9 xld xc9 xc_1 xc9_3 hex   # hex is the PROM filter from HEX.EXE
 
@@ -24,7 +26,7 @@ COMMON_HDR = src/common/srec.h src/common/util.h src/common/opcode6809.h src/com
 COMMON_SRC = src/common/srec.c src/common/util.c src/common/opcode6809.c src/common/sections.c
 COMMON_OBJ = $(COMMON_SRC:.c=.o)
 
-bin/a9: src/a9/a9.c $(COMMON_OBJ)
+bin/a9: src/a9/a9.c src/common/opcode6800.c $(COMMON_OBJ)
 	$(CC) $(CFLAGS) -Isrc/common -o $@ $^
 
 bin/xld: src/xld/xld.c $(COMMON_OBJ)
@@ -56,12 +58,14 @@ clean:
 	rm -rf bin
 
 install: all
-	mkdir -p $(BINDIR)
-	cp bin/a9 bin/xld bin/xc9 bin/xc_1 bin/xc9_3 bin/hex $(BINDIR)/
-	@echo "Installed to $(BINDIR)"
+	mkdir -p $(DESTDIR)$(BINDIR) $(DESTDIR)$(MANDIR)/man1
+	cp bin/a9 bin/xld bin/xc9 bin/xc_1 bin/xc9_3 bin/hex $(DESTDIR)$(BINDIR)/
+	install -m 644 ../man/a9.1 ../man/xld.1 ../man/xc9.1 ../man/xc_1.1 ../man/xc9_3.1 ../man/hex.1 $(DESTDIR)$(MANDIR)/man1/
+	@echo "Installed to $(DESTDIR)$(BINDIR)"
 
 uninstall:
-	rm -f $(BINDIR)/a9 $(BINDIR)/xld $(BINDIR)/xc9 $(BINDIR)/xc_1 $(BINDIR)/xc9_3 $(BINDIR)/hex
+	rm -f $(DESTDIR)$(BINDIR)/a9 $(DESTDIR)$(BINDIR)/xld $(DESTDIR)$(BINDIR)/xc9 $(DESTDIR)$(BINDIR)/xc_1 $(DESTDIR)$(BINDIR)/xc9_3 $(DESTDIR)$(BINDIR)/hex
+	rm -f $(DESTDIR)$(MANDIR)/man1/a9.1 $(DESTDIR)$(MANDIR)/man1/xld.1 $(DESTDIR)$(MANDIR)/man1/xc9.1 $(DESTDIR)$(MANDIR)/man1/xc_1.1 $(DESTDIR)$(MANDIR)/man1/xc9_3.1 $(DESTDIR)$(MANDIR)/man1/hex.1
 
 test: all legacy-smoke
 	@echo "=== Testing CLI banners (should match original style) ==="

@@ -4,7 +4,7 @@ Mimic09 Instruction Set Validation Suite
 Covers 6809 and 6309 instructions + addressing modes.
 Each test "enters by hand" using : poke in the monitor, S single step, R for state.
 Compares to documented expected from Motorola/Hitachi refs.
-Run with ../tests/run-instr-suite.sh (from mimic09 dir) or the python.
+Run with ../tests/run-instr-suite.sh (from mimic dir) or the python.
 """
 import argparse
 import subprocess
@@ -54,17 +54,18 @@ def find_binary(explicit=None):
     if explicit:
         return os.path.abspath(explicit)
     candidates = [
-        "mimic09/bin/mimic09",
-        os.path.join(os.path.dirname(__file__), "..", "..", "mimic09", "bin", "mimic09"),
-        os.path.join(os.getcwd(), "bin", "mimic09"),
+        "mimic/bin/mimic",
+        os.path.join(os.path.dirname(__file__), "..", "..", "mimic", "bin", "mimic"),
+        os.path.join(os.getcwd(), "bin", "mimic"),
     ]
     for c in candidates:
         if os.path.exists(c) and os.access(c, os.X_OK):
             return os.path.abspath(c)
-    return "/Volumes/Drobo0/BSI/Mimic/mimic09/bin/mimic09"
+    return "/Volumes/Drobo0/BSI/Mimic/mimic/bin/mimic"
 
 # Last ';' register line. Fields follow the monitor's name line:
-# PC CC flags A B E F DP X Y U S V MD.
+# 6809/6309: PC CC flags A B E F DP X Y U S V MD.
+# 6800: PC CC HINZVC A B X SP.
 # Dashes are unread 6309 registers and mean zero. D is A:B.
 _REG_LINE = re.compile(
     r";([0-9A-Fa-f]{4}) ([0-9A-Fa-f]{2}) [EFHINZVC.]{8} "
@@ -77,6 +78,12 @@ _REG_LINE = re.compile(
 _REG_NAMES = (
     "PC", "CC", "A", "B", "E", "F", "DP", "X", "Y", "U", "S", "V", "MD"
 )
+_REG_LINE_6800 = re.compile(
+    r";([0-9A-Fa-f]{4}) ([0-9A-Fa-f]{2}) [HINZVC.]{6} "
+    r"([0-9A-Fa-f]{2}) ([0-9A-Fa-f]{2}) "
+    r"([0-9A-Fa-f]{4}) ([0-9A-Fa-f]{4})"
+)
+_REG_NAMES_6800 = ("PC", "CC", "A", "B", "X", "SP")
 
 def _reg_int(text):
     if text and set(text) <= {"-"}:
@@ -87,11 +94,17 @@ def parse_r_output(text):
     """Last register value line (post S state)."""
     regs = {}
     matches = list(_REG_LINE.finditer(text))
+    names = _REG_NAMES
+    if not matches:
+        matches = list(_REG_LINE_6800.finditer(text))
+        names = _REG_NAMES_6800
     if not matches:
         return regs
     groups = matches[-1].groups()
-    for name, group in zip(_REG_NAMES, groups):
+    for name, group in zip(names, groups):
         regs[name] = _reg_int(group)
+    if "SP" in regs:
+        regs["S"] = regs["SP"]
     if "A" in regs and "B" in regs:
         regs["D"] = ((regs["A"] & 0xFF) << 8) | (regs["B"] & 0xFF)
     return regs
@@ -124,7 +137,8 @@ def build_input(test):
     lines.append(f"; PC={code_addr:04X}")
     for pre in test.get("prelude", []):
         lines.append(pre)
-    lines.append("S")
+    for _ in range(int(test.get("steps", 1))):
+        lines.append("S")
     lines.append("R")
     mem = test.get("expected_mem") or {}
     if mem:
@@ -154,12 +168,14 @@ def parse_mem_dump(text):
             found[(base + i) & 0xFFFF] = b
     return found
 
-def run_one_test(test, binary):
+def run_one_test(test, binary, ice=None):
     name = test["name"]
     cpu_mode = test.get("cpu", "6809")
-    cmd = [binary, "-i"]
-    if cpu_mode == "6309":
-        cmd = [binary, "-c", "6309", "-i"]
+    # 6809 cases run on the default 6309 core in 6809 emulation mode.
+    run_cpu = "6309" if cpu_mode == "6809" else cpu_mode
+    cmd = [binary, "-c", run_cpu, "-i"]
+    if ice:
+        cmd = [binary, "--ice", ice, "-c", run_cpu, "-i"]
     inp = build_input(test)
     try:
         proc = subprocess.run(cmd, input=inp, text=True, capture_output=True, timeout=5)
@@ -189,9 +205,15 @@ TESTS = [
     {"name": "6809_MUL_inh", "cpu": "6809", "desc": "MUL (inh): D=A*B, C=result bit7, Z =0", "code_addr": 0x2000, "code": [0x3D], "initial_regs": {"A": 0x12, "B": 0x34, "CC": 0}, "expected_regs": {"D": 0x03A8, "A": 0x03, "B": 0xA8, "CC": 0x01}},
     {"name": "6809_LDA_imm", "cpu": "6809", "desc": "LDA #$2A (imm): A=2A, V=0 N=0 Z=0, other flags kept", "code_addr": 0x2000, "code": [0x86, 0x2A], "initial_regs": {"A": 0xFF, "CC": 0xFF}, "expected_regs": {"A": 0x2A, "PC": 0x2002, "CC": 0xF1}},
     {"name": "6809_ADDA_imm", "cpu": "6809", "desc": "ADDA #$01 (imm)", "code_addr": 0x2000, "code": [0x8B, 0x01], "initial_regs": {"A": 0x7F, "CC": 0}, "expected_regs": {"A": 0x80, "PC": 0x2002, "CC": 0x2A}},
+    {"name": "6809_ADDA_noV", "cpu": "6809", "desc": "ADDA #$01 from $40 leaves V clear", "code_addr": 0x2000, "code": [0x8B, 0x01], "initial_regs": {"A": 0x40, "CC": 0}, "expected_regs": {"A": 0x41, "PC": 0x2002, "CC": 0x00}},
+    {"name": "6809_SUBA_ov", "cpu": "6809", "desc": "SUBA #$01 from $80 sets V", "code_addr": 0x2000, "code": [0x80, 0x01], "initial_regs": {"A": 0x80, "CC": 0}, "expected_regs": {"A": 0x7F, "PC": 0x2002, "CC": 0x02}},
+    {"name": "6809_ASLA_V", "cpu": "6809", "desc": "ASLA V is b7 xor b6 before the shift", "code_addr": 0x2000, "code": [0x48], "initial_regs": {"A": 0x40, "CC": 0}, "expected_regs": {"A": 0x80, "PC": 0x2001, "CC": 0x0A}},
+    {"name": "6809_ROLA_V", "cpu": "6809", "desc": "ROLA V is b7 xor b6 before the rotate", "code_addr": 0x2000, "code": [0x49], "initial_regs": {"A": 0x40, "CC": 0}, "expected_regs": {"A": 0x80, "PC": 0x2001, "CC": 0x0A}},
+    {"name": "6809_CMPA_ov", "cpu": "6809", "desc": "CMPA #$01 from $80 sets V and leaves A", "code_addr": 0x2000, "code": [0x81, 0x01], "initial_regs": {"A": 0x80, "CC": 0}, "expected_regs": {"A": 0x80, "PC": 0x2002, "CC": 0x02}},
     {"name": "6809_LDA_dir", "cpu": "6809", "desc": "LDA <$30 (dir)", "code_addr": 0x2000, "code": [0x96, 0x30], "initial_mem": {0x0030: 0xAB}, "initial_regs": {"A": 0, "CC": 0}, "expected_regs": {"A": 0xAB, "PC": 0x2002, "CC": 0x08}},
     {"name": "6809_STA_ext", "cpu": "6809", "desc": "STA $1234 (ext)", "code_addr": 0x2000, "code": [0xB7, 0x12, 0x34], "initial_regs": {"A": 0xCD, "CC": 0}, "initial_mem": {0x1234: 0}, "expected_regs": {"A": 0xCD, "PC": 0x2003, "CC": 0x08}, "expected_mem": {0x1234: 0xCD}},
     {"name": "6809_LDA_idx0", "cpu": "6809", "desc": "LDA ,X (idx0)", "code_addr": 0x2000, "code": [0xA6, 0x00], "initial_regs": {"X": 0x3000, "A": 0}, "initial_mem": {0x3000: 0x42}, "expected_regs": {"A": 0x42, "X": 0x3000, "PC": 0x2002, "CC": 0}},
+    {"name": "6809_LDA_extind", "cpu": "6809", "desc": "LDA [$4000] extended indirect", "code_addr": 0x2000, "code": [0xA6, 0x9F, 0x40, 0x00], "initial_regs": {"A": 0, "CC": 0}, "initial_mem": {0x4000: 0x30, 0x4001: 0x00, 0x3000: 0x42}, "expected_regs": {"A": 0x42, "PC": 0x2004, "CC": 0}},
     {"name": "6809_BRA", "cpu": "6809", "desc": "BRA (rel)", "code_addr": 0x2000, "code": [0x20, 0x03], "initial_regs": {"PC": 0}, "expected_regs": {"PC": 0x2005}},
     {"name": "6809_BEQ_taken", "cpu": "6809", "desc": "BEQ taken (Z=1)", "code_addr": 0x2000, "code": [0x27, 0x02], "initial_regs": {"PC": 0, "CC": 0x04}, "expected_regs": {"PC": 0x2004, "CC": 0x04}},
     {"name": "6809_BEQ_not", "cpu": "6809", "desc": "BEQ not (Z=0)", "code_addr": 0x2000, "code": [0x27, 0x02], "initial_regs": {"PC": 0, "CC": 0}, "expected_regs": {"PC": 0x2002, "CC": 0}},
@@ -230,16 +252,33 @@ TESTS = [
     {"name": "6809_FIRQ_masked", "cpu": "6809", "desc": "FIRQ pending while F is set", "prelude": ["FIRQ"], "code_addr": 0x2000, "code": [0x12], "initial_regs": {"S": 0x3000, "CC": 0x40}, "expected_regs": {"PC": 0x2001, "S": 0x3000, "CC": 0x40}},
     {"name": "6809_NMI", "cpu": "6809", "desc": "NMI always stacks the full state", "prelude": ["NMI"], "code_addr": 0x2000, "code": [0x12], "initial_mem": {0xFFFC: 0x42, 0xFFFD: 0x00}, "initial_regs": {"S": 0x3000, "CC": 0}, "expected_regs": {"PC": 0x4200, "S": 0x2FF4, "CC": 0xD0}},
     {"name": "6809_LEAY_idx", "cpu": "6809", "desc": "LEAY 5,Y", "code_addr": 0x2000, "code": [0x31, 0x25], "initial_regs": {"Y": 0x2000}, "expected_regs": {"Y": 0x2005, "PC": 0x2002, "CC": 0}},
+    {"name": "6809_LEAY_pcr8", "cpu": "6809", "desc": "LEAY -28,PCR uses PC after the offset byte", "code_addr": 0x2000, "code": [0x31, 0x8C, 0xE4], "initial_regs": {"Y": 0, "CC": 0}, "expected_regs": {"Y": 0x1FE7, "PC": 0x2003, "CC": 0}},
+    {"name": "6809_LEAX_pcr16", "cpu": "6809", "desc": "LEAX 0,PCR uses PC after the 16-bit offset", "code_addr": 0x2000, "code": [0x30, 0x8D, 0x00, 0x00], "initial_regs": {"X": 0, "CC": 0}, "expected_regs": {"X": 0x2004, "PC": 0x2004, "CC": 0}},
+    {"name": "6809_LDA_pcr8", "cpu": "6809", "desc": "LDA 2,PCR reads the byte two past the instruction", "code_addr": 0x2000, "code": [0xA6, 0x8C, 0x02], "initial_regs": {"A": 0, "CC": 0}, "initial_mem": {0x2005: 0x42}, "expected_regs": {"A": 0x42, "PC": 0x2003, "CC": 0}},
+    {"name": "6809_LDS_imm", "cpu": "6809", "desc": "LDS #$03D7 is the page-2 load", "code_addr": 0x2000, "code": [0x10, 0xCE, 0x03, 0xD7], "initial_regs": {"S": 0, "U": 0, "CC": 0}, "expected_regs": {"S": 0x03D7, "U": 0, "PC": 0x2004, "CC": 0}},
     {"name": "6809_LBRA", "cpu": "6809", "desc": "LBRA offset is added after the 3-byte instruction", "code_addr": 0x2000, "code": [0x16, 0x00, 0x05], "initial_regs": {"PC": 0}, "expected_regs": {"PC": 0x2008}},
     {"name": "6309_LDE_imm", "cpu": "6309", "desc": "LDE #$AB (11 86)", "code_addr": 0x2000, "code": [0x11, 0x86, 0xAB], "initial_regs": {"E": 0, "CC": 0}, "expected_regs": {"E": 0xAB, "PC": 0x2003, "CC": 0x08}},
     {"name": "6309_TFM_r0r1_dec", "cpu": "6309", "desc": "TFM X-,Y- ", "code_addr": 0x2000, "code": [0x11, 0x3B], "initial_regs": {"X": 0x3001, "Y": 0x4001}, "initial_mem": {0x3000: 0xBB}, "expected_regs": {"X": 0x3000, "Y": 0x4000, "PC": 0x2002}, "expected_mem": {0x4000: 0xBB}},
     {"name": "6309_ADDF_dir", "cpu": "6309", "desc": "ADDF <$30 (11 DB)", "code_addr": 0x2000, "code": [0x11, 0xDB, 0x30], "initial_mem": {0x0030: 0x01}, "initial_regs": {"F": 0x7F, "CC": 0}, "expected_regs": {"F": 0x80, "PC": 0x2003, "CC": 0x2A}},
+    {"name": "6309_LDMD_native", "cpu": "6309", "desc": "LDMD #$01 enters native 6309 mode", "code_addr": 0x2000, "code": [0x11, 0x3D, 0x01], "initial_regs": {"MD": 0, "CC": 0}, "expected_regs": {"PC": 0x2003, "MD": 0x01}},
+    {"name": "6309_LDA_after_LDMD", "cpu": "6309", "desc": "6809 LDA #$42 still runs after LDMD enters native mode", "code_addr": 0x2000, "code": [0x11, 0x3D, 0x01, 0x86, 0x42], "initial_regs": {"A": 0, "CC": 0}, "expected_regs": {"PC": 0x2005, "A": 0x42, "MD": 0x01}, "steps": 2},
+    {"name": "6800_NOP_inh", "cpu": "6800", "desc": "NOP is 01 and leaves CC", "code_addr": 0x2000, "code": [0x01], "initial_regs": {"PC": 0, "CC": 0xC0, "A": 0x11}, "expected_regs": {"PC": 0x2001, "CC": 0xC0, "A": 0x11}},
+    {"name": "6800_LDAA_imm", "cpu": "6800", "desc": "LDAA #$2A immediate", "code_addr": 0x2000, "code": [0x86, 0x2A], "initial_regs": {"A": 0, "CC": 0}, "expected_regs": {"A": 0x2A, "PC": 0x2002, "CC": 0xC0}},
+    {"name": "6800_LDAA_dir", "cpu": "6800", "desc": "LDAA <$30 direct", "code_addr": 0x2000, "code": [0x96, 0x30], "initial_mem": {0x0030: 0xAB}, "initial_regs": {"A": 0, "CC": 0}, "expected_regs": {"A": 0xAB, "PC": 0x2002, "CC": 0xC8}},
+    {"name": "6800_STAA_ext", "cpu": "6800", "desc": "STAA $1234 extended", "code_addr": 0x2000, "code": [0xB7, 0x12, 0x34], "initial_regs": {"A": 0xCD, "CC": 0}, "initial_mem": {0x1234: 0}, "expected_regs": {"A": 0xCD, "PC": 0x2003, "CC": 0xC8}, "expected_mem": {0x1234: 0xCD}},
+    {"name": "6800_LDAA_idx", "cpu": "6800", "desc": "LDAA 0,X indexed", "code_addr": 0x2000, "code": [0xA6, 0x00], "initial_regs": {"X": 0x3000, "A": 0, "CC": 0}, "initial_mem": {0x3000: 0x42}, "expected_regs": {"A": 0x42, "X": 0x3000, "PC": 0x2002, "CC": 0xC0}},
+    {"name": "6800_INX_inh", "cpu": "6800", "desc": "INX is 08 and adds one to X", "code_addr": 0x2000, "code": [0x08], "initial_regs": {"X": 0x0010, "CC": 0}, "expected_regs": {"X": 0x0011, "PC": 0x2001, "CC": 0xC0}},
+    {"name": "6800_TSTA_clears_C", "cpu": "6800", "desc": "6800 TST clears C", "code_addr": 0x2000, "code": [0x4D], "initial_regs": {"A": 0x00, "CC": 0xC1}, "expected_regs": {"A": 0x00, "PC": 0x2001, "CC": 0xC4}},
+    {"name": "6800_CPX_leaves_C", "cpu": "6800", "desc": "6800 CPX does not change C", "code_addr": 0x2000, "code": [0x8C, 0x00, 0x01], "initial_regs": {"X": 0x0000, "CC": 0xC1}, "expected_regs": {"X": 0x0000, "PC": 0x2003, "CC": 0xC1}},
+    {"name": "6800_CPX_high_N", "cpu": "6800", "desc": "6800 CPX N comes from the high byte only", "code_addr": 0x2000, "code": [0x8C, 0x00, 0x01], "initial_regs": {"X": 0x8000, "CC": 0xC1}, "expected_regs": {"X": 0x8000, "PC": 0x2003, "CC": 0xC9}},
+    {"name": "6800_SUBA_leaves_H", "cpu": "6800", "desc": "6800 SUBA does not change H", "code_addr": 0x2000, "code": [0x80, 0x01], "initial_regs": {"A": 0x10, "CC": 0xE0}, "expected_regs": {"A": 0x0F, "PC": 0x2002, "CC": 0xE0}},
 ]
 
 def main():
     misencode_self_check()
-    ap = argparse.ArgumentParser(description="mimic09 instruction suite")
-    ap.add_argument("--binary", default=None, help="path to mimic09")
+    ap = argparse.ArgumentParser(description="mimic instruction suite")
+    ap.add_argument("--binary", default=None, help="path to mimic")
+    ap.add_argument("--mimicvm", default=None, help="path to mimicVM; replay 6800 cases over ICE")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--test", default=None)
     args = ap.parse_args()
@@ -306,6 +345,60 @@ def main():
             print(f"  - {n}")
     else:
         print("All tests PASSED!")
+    if args.mimicvm:
+        import tempfile
+        import time
+        import shutil
+        mv_tests = [t for t in to_run if t.get("cpu") == "6800"]
+        print("=== mimicVM ICE replay of 6800 cases ===")
+        print(f"Using mimicVM: {args.mimicvm}")
+        if not os.path.isfile(args.mimicvm) or not os.access(args.mimicvm, os.X_OK):
+            print(f"mimicVM not executable: {args.mimicvm}", file=sys.stderr)
+            sys.exit(1)
+        for t in mv_tests:
+            sockdir = tempfile.mkdtemp(prefix="mvice-")
+            sock = os.path.join(sockdir, "ice.sock")
+            slave = subprocess.Popen(
+                [args.mimicvm, "-c", "6800", "--ice", "unix:" + sock],
+                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            print(f"=== {t['name']} (mimicVM) ===")
+            ready = False
+            for _ in range(100):
+                if os.path.exists(sock):
+                    ready = True
+                    break
+                if slave.poll() is not None:
+                    break
+                time.sleep(0.02)
+            if not ready:
+                err = ""
+                if slave.stderr:
+                    err = slave.stderr.read()
+                print(f"  ERROR: mimicVM did not listen ({err})")
+                print("  FAIL")
+                failed += 1
+                failed_names.append(t["name"] + " (mimicVM)")
+                slave.kill()
+                shutil.rmtree(sockdir, ignore_errors=True)
+                continue
+            res = run_one_test(t, binary, ice="unix:" + sock)
+            slave.wait(timeout=5)
+            shutil.rmtree(sockdir, ignore_errors=True)
+            if "error" in res or not res.get("pass"):
+                print("  FAIL")
+                if "error" in res:
+                    print(f"    {res['error']}")
+                for d in res.get("diffs") or []:
+                    print(f"    {d}")
+                failed += 1
+                failed_names.append(t["name"] + " (mimicVM)")
+            else:
+                print("  PASS")
+                passed += 1
+            print()
+        print("=== SUITE SUMMARY WITH mimicVM ===")
+        print(f"Passed: {passed}")
+        print(f"Failed: {failed}")
     if failed > 0:
         sys.exit(1)
 

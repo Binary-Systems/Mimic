@@ -1,0 +1,131 @@
+.TH MIMIC\-ICE 7 "23 December 2026" "Mimic" "Mimic Miscellaneous"
+.SH NAME
+mimic\-ice \- mimicVM in-circuit emulator stream
+.SH DESCRIPTION
+Mimic SuperMon is the ICE master.
+.B mimicVM
+is the ICE slave.
+The same frame is used on stdio, a UNIX socket, and TCP.
+Multi-byte fields are big-endian.
+The request has no status byte.
+The reply has one.
+.PP
+Request:
+.B u8 cmd, u16 addr, u16 length, u8 payload[length]
+.PP
+Reply:
+.B u8 cmd, u8 status, u16 addr, u16 length, u8 payload[length]
+.PP
+Memory length is 1..256.
+A memory read still sends
+.I length
+payload bytes; the slave ignores them and returns
+.I length
+bytes.
+Register text is ASCII
+.B NAME=hex
+separated by spaces.
+6800 names are
+.BR "A B X SP PC CC" .
+6809 and 6309 names are
+.BR "PC CC D X Y U S DP E F V MD" .
+.B SP
+is the stack pointer.
+.SH COMMANDS
+.TP
+.B 1 MEM_R
+length is the byte count
+.TP
+.B 2 MEM_W
+bytes to store
+.TP
+.B 3 REG_R
+empty
+.TP
+.B 4 REG_W
+register text
+.TP
+.B 5 BRK_SET
+address in the header
+.TP
+.B 6 BRK_CLR
+address, or one byte
+.B FF
+to clear all
+.TP
+.B 7 STEP
+count is the address field
+.TP
+.B 8 GO
+runs until halt, breakpoint, or HALT
+.TP
+.B 9 HALT
+stops a GO
+.TP
+.B 10 RESET
+loads
+.B FFFE
+.TP
+.B 11 LOAD
+bytes, same as MEM_W
+.TP
+.B 12 TARGETS
+empty; reply lists
+.B n cpu name
+lines
+.TP
+.B 13 SELECT
+target index in the address field
+.TP
+.B 14 ADD
+unused; SuperMon starts another
+.B mimicVM
+process
+.TP
+.B 15 KILL
+empty; the slave exits
+.TP
+.B 16 NAME
+alphanumeric instance name
+.TP
+.B 17 PANEL
+BSI PIA snapshot, pin set, CA1 pulse, or ACIA capture
+.TP
+.B 18 IRQ
+address 0 IRQ, 1 FIRQ, 2 NMI
+.SH STATUS
+.B OK
+0,
+.B ERR
+1,
+.B HALTED
+2, or
+.B BREAK
+3.
+.PP
+During GO the slave checks the same stream every 256 instructions.
+.B HALT
+stops it.
+.B MEM_R
+and
+.B PANEL
+are answered and execution continues.
+Any other command is answered with
+.B ERR
+and execution continues.
+.B STEP
+still checks the stream on every instruction.
+.PP
+.B tcp:PORT
+listens on all interfaces in the slave and connects to
+.B 127.0.0.1
+from the master.
+.B tcp:HOST:PORT
+connects to that host.
+.SH SEE ALSO
+.BR mimic (1),
+.BR mimic (1),
+.BR mimicVM (1),
+.BR mimic\-supermon (1)
+.SH AUTHORS
+Binary Systems, Inc.

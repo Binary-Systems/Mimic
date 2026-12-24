@@ -1,0 +1,31 @@
+.TH MIMIC09 1 "23 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+mimic09 \- compatibility wrapper that runs mimic
+.SH SYNOPSIS
+.B mimic09
+.RI [ options ]
+.RI [ file ]
+.SH DESCRIPTION
+.B mimic09
+runs
+.BR mimic (1).
+Mimic SuperMon and the operator command line live in
+.BR mimic .
+The CPU runs in a
+.BR mimicVM (1)
+process.
+The default core is a 6309 starting in 6809 mode.
+.B LDMD
+with bit 0 set starts native 6309 execution.
+.PP
+See
+.BR mimic (1)
+for options, examples, and exit status.
+.SH SEE ALSO
+.BR mimic (1),
+.BR mimicVM (1),
+.BR mimic\-supermon (1),
+.BR mimic\-cc09 (1),
+.BR mimic (7)
+.SH AUTHORS
+Binary Systems, Inc.

@@ -1,0 +1,54 @@
+.TH XC_1 1 "23 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+xc_1 \- C compiler pass 1
+.SH SYNOPSIS
+.B xc_1
+.I icfile1 icfile2 srcfile
+.RB [ \-v ]
+.RB [ \-nh ]
+.RB [ \-I path ]
+.SH DESCRIPTION
+.B xc_1
+is pass 1 of the
+.B xc9
+compiler.
+Three positional files are required, in that order.
+.I icfile1
+is the call tree.
+.I icfile2
+is the string pool.
+.PP
+A first line that starts with
+.B #!
+is skipped.
+.B //
+and
+.B /* */
+comments are skipped.
+The original preprocessor directives are not implemented.
+.SH OPTIONS
+.TP
+.B \-v
+Show the pass banner and the end-of-pass line.
+.TP
+.B \-nh
+Suppress the banner.
+.TP
+.BR \-I path ", " \-I " " path
+Accepted and not used.
+.SH EXIT STATUS
+Any other argument that starts with
+.B \-
+prints
+.B Unknown command line option
+and exits 1.
+A source that cannot be opened prints
+.B can't open input file
+and exits 1.
+A parse error exits 1.
+.SH SEE ALSO
+.BR xc9 (1),
+.BR xc9_3 (1),
+.BR a9 (1)
+.SH AUTHORS
+Binary Systems, Inc.

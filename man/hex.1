@@ -1,0 +1,56 @@
+.TH HEX 1 "23 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+hex \- PROM image filter
+.SH SYNOPSIS
+.B hex
+.RI [ options ]
+.I first last
+.B <
+.I input
+.B >
+.I output
+.SH DESCRIPTION
+.B hex
+is the PROM image filter.
+It reads an absolute image from stdin and writes a PROM image to stdout.
+It accepts 6800 and 6809 absolute images.
+There is no CPU-family reject.
+.PP
+Without a valid address range it prints
+.B invalid address range
+and the usage text on stderr.
+The banner is
+.B PROM Image Filter, V1.0r3
+and
+.BR "Copyright 2026 Binary Systems, Inc."
+.SH OPTIONS
+.TP
+.B \-W
+Wintek PROM pinout.
+.TP
+.B \-A
+Inverting address buffers.
+.TP
+.B \-D
+Inverting data buffers.
+.TP
+.B \-S
+S-record format output.
+.PP
+.B \-W
+and
+.B \-A
+do not alter the image bytes.
+The usage line
+.B \-W for Wintek PROM pinout
+is unchanged from the original filter.
+.SH EXAMPLES
+.nf
+hex \-S C000 FFFF < image.mik > prom.s19
+.fi
+.SH SEE ALSO
+.BR a9 (1),
+.BR xld (1),
+.BR xc9 (1)
+.SH AUTHORS
+Binary Systems, Inc.

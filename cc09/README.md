@@ -34,7 +34,7 @@ make link-test
 make legacy-smoke
 ```
 
-`make install PREFIX=/usr/local` installs the binaries. The top-level Mimic `make` also builds `mimic09` and refreshes `bin/mimic-cc09`.
+`make install PREFIX=/usr/local` installs the binaries and the `a9`, `xld`, `xc9`, `xc_1`, `xc9_3`, and `hex` man pages. The top-level Mimic `make` also builds the `mimic` tree and refreshes `bin/mimic-cc09`.
 
 The default `CFLAGS` include `-D_DEFAULT_SOURCE` and `-D_POSIX_C_SOURCE=200809L`. Current glibc hides `readlink`, `realpath`, and `strcasecmp` without them, and a strict compiler then rejects the calls. Keep both macros if you override `CFLAGS`.
 

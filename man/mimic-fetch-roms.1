@@ -1,0 +1,55 @@
+.TH MIMIC\-FETCH\-ROMS 1 "23 December 2026" "Mimic" "Mimic User Commands"
+.SH NAME
+mimic\-fetch\-roms \- fill the Mimic ROM and disk cache
+.SH SYNOPSIS
+.B mimic\-fetch\-roms
+.SH DESCRIPTION
+.B mimic\-fetch\-roms
+downloads copyrighted machine ROMs and disk images into the Mimic cache.
+Nothing fetched by this command is stored in the Mimic git tree.
+.PP
+The cache is
+.B $MIMIC_ROMS
+when that variable is set, otherwise
+.IR ~/.mimic/roms .
+The command creates
+.IR exorciser ,
+.IR exorterm ,
+.IR coco ,
+.IR dragon ,
+.IR disk ,
+.IR apf ,
+and
+.I vdg
+under that cache.
+.PP
+It needs
+.BR curl ,
+.BR tar ,
+and
+.BR unzip .
+Sources include the jhallen/exorsim archive, Bitsavers EXORterm firmware,
+and Color Computer Archive CoCo and Dragon dumps.
+.PP
+In the Mimic source tree the same script is
+.IR scripts/fetch\-roms.sh .
+.SH ENVIRONMENT
+.TP
+.B MIMIC_ROMS
+Cache directory.
+Default
+.IR ~/.mimic/roms .
+.SH FILES
+.TP
+.I ~/.mimic/roms
+Default cache.
+.SH SEE ALSO
+.BR mimic (1),
+.BR mimicVM (1),
+.BR EXOR (1),
+.BR CoCo (1),
+.BR Dragon (1),
+.BR APF (1),
+.BR mimic\-disk (7)
+.SH AUTHORS
+Binary Systems, Inc.

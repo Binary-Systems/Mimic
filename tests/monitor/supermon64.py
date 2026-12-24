@@ -99,7 +99,7 @@ def main():
     script = "\n".join(lines) + "\n"
     try:
         proc = subprocess.run(
-            [binary, "-i"],
+            [binary, "-c", "6309", "-i"],
             input=script,
             text=True,
             capture_output=True,
@@ -199,7 +199,7 @@ def main():
     need(";230B " in out, "bare S stepped once")
     need("@ is not a host disk. Use l and s for files." in out, "@ reject")
     need("h <start> <end>" in out, "bare h prints hunt usage")
-    need("Exiting mimic09." in out, "x exits")
+    need("Exiting mimic." in out, "x exits")
     need(proc.returncode == 0, f"exit {proc.returncode}")
 
     if fails:

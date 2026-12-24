@@ -75,7 +75,7 @@ REJECTS = [
 
 def run(binary, script):
     proc = subprocess.run(
-        [binary, "-i"],
+        [binary, "-c", "6309", "-i"],
         input=script,
         text=True,
         capture_output=True,

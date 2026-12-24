@@ -13,7 +13,19 @@
 *~
 *.swp
 
+# Copyrighted machine ROMs and disk images stay out of the tree.
+/roms/
+/.mimic/
+
 # Build products
+/bin/mimicVM
+/bin/mVM
+/bin/mimic
+/bin/EXOR
+/bin/CoCo
+/bin/Coco
+/bin/Dragon
+/bin/APF
 tmp/
 __pycache__/
 *.log

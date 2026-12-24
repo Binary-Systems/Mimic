@@ -1,5 +1,7 @@
 # xc9 — K&R C compiler, and the PROM filter
 
+Installed reference: `man xc9`, `man xc_1`, `man xc9_3`, `man hex`, `man mimic-cc09`.
+
 `xc9` is a reverse-engineered WINTEK K&R compiler driver. It chains `xc_1`, `xc9_3`, `a9`, and `xld` and emits 6809 object code. It is the language subset this source implements. It is not a full Lattice C front end, and it does not emit 6309 code.
 
 The original WINTEK pass 1 had a preprocessor. Its directive names were recovered from `XC_1.EXE` and are listed below. This `xc_1` does not implement them.
@@ -297,9 +299,9 @@ Assembly runs `a9` to a temporary `.rel`, then `xld` to a temporary `.mik`. The 
 The image is loaded with:
 
 ```
-mimic09 -l <image> --acia 0xF940 -g
+mimic -l <image> --acia 0xF940 -g
 ```
 
 The emulator is stopped after one second. Its output is copied to the terminal between the two marker lines `================ program I/O ================` and `================ end program I/O ================`. The script then exits 0.
 
-`PATH` must include `bin/` for a `#!/usr/bin/env mimic-cc09` file. `tests/c/hello.c` is that program. `make hello` from the Mimic root compiles it with `xc9` and runs it under `mimic09` directly, without the one-second shebang cutoff.
+`PATH` must include `bin/` for a `#!/usr/bin/env mimic-cc09` file. `tests/c/hello.c` is that program. `make hello` from the Mimic root compiles it with `xc9` and runs it under `mimic` directly, without the one-second shebang cutoff.

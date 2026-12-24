@@ -38,7 +38,7 @@ def spawn(binary, rows, cols, term):
         os.environ["TERM"] = term
         os.environ.pop("LINES", None)
         os.environ.pop("COLUMNS", None)
-        os.execv(binary, [binary, "-i"])
+        os.execv(binary, [binary, "-c", "6309", "-i"])
     os.close(slave)
     return pid, master
 
@@ -87,7 +87,7 @@ def run_pty(binary, rows, cols, term, script, needle, timeout=4.0):
             # "Exiting" is printed only after the trailing x, so the child has
             # consumed the whole script. An earlier needle would stop the
             # write before the rest of the session ran.
-            if started and not pending and b"Exiting mimic09." in data:
+            if started and not pending and b"Exiting mimic." in data:
                 break
             if not started and b"Mimic SuperMon" in data:
                 pending = script
@@ -220,7 +220,7 @@ def main():
     need(b"-- --" in regs and b"----" in regs, "emulation mode hid unread 6309 registers", regs)
 
     pipe = subprocess.run(
-        [binary, "-i"],
+        [binary, "-c", "6309", "-i"],
         input="m 2000\nx\n",
         text=True,
         capture_output=True,
